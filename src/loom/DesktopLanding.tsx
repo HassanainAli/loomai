@@ -18,9 +18,14 @@ const BEATS = [
   },
 ];
 
-export function DesktopLanding({ phoneContent }: { phoneContent: ReactNode }) {
+export function DesktopLanding({ phoneContent, onOpen }: { phoneContent: ReactNode; onOpen?: (mode: "signin" | "signup") => void }) {
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
+
+  const openAs = (mode: "signin" | "signup") => {
+    onOpen?.(mode);
+    setOpen(true);
+  };
 
   const close = () => {
     if (closing) return;
@@ -43,8 +48,11 @@ export function DesktopLanding({ phoneContent }: { phoneContent: ReactNode }) {
       <section className="relative min-h-screen overflow-hidden">
         <img src={quad.url} alt="The UW Quad at dusk with cherry blossoms" className="lp-quad absolute inset-0 h-full w-full object-cover" />
         <div className="lp-vignette absolute inset-0" />
-        <header className="relative z-10 mx-auto flex max-w-7xl px-10 py-8">
+        <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-10 py-8">
           <a href="/" aria-label="loom home"><Wordmark className="text-2xl" /></a>
+          <button onClick={() => openAs("signin")} className="text-sm font-semibold text-foreground/80 hover:text-foreground">
+            Sign in
+          </button>
         </header>
         <div className="relative z-10 mx-auto flex min-h-[calc(100vh-6rem)] max-w-7xl flex-col justify-center px-10 pb-24">
           <h1 className="text-6xl font-black leading-[1.02] tracking-[-0.03em] xl:text-7xl">
@@ -56,7 +64,7 @@ export function DesktopLanding({ phoneContent }: { phoneContent: ReactNode }) {
             The dating app with no swiping. Drops at 8:00 PM.
           </p>
           <div className="mt-10">
-            <button onClick={() => setOpen(true)} className="lp-glass-btn rounded-full px-8 py-4 text-base font-semibold">
+            <button onClick={() => openAs("signup")} className="lp-glass-btn rounded-full px-8 py-4 text-base font-semibold">
               Join now →
             </button>
           </div>

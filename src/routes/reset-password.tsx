@@ -2,7 +2,6 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Brand, Shell } from "@/loom/Shell";
-import { DesktopLanding } from "@/loom/DesktopLanding";
 import { PASSWORD_RULES, passwordProblems, updatePasswordError, RESEND_COOLDOWN_SECONDS } from "@/loom/passwordRules";
 
 export const Route = createFileRoute("/reset-password")({
@@ -213,12 +212,5 @@ function ResetPassword() {
     </div>
   );
 
-  return (
-    <>
-      <div className="lg:hidden"><Shell>{body}</Shell></div>
-      <div className="hidden lg:block">
-        <DesktopLanding phoneContent={<div className="absolute inset-0 flex flex-col">{body}</div>} />
-      </div>
-    </>
-  );
+  return <Shell>{body}</Shell>;
 }

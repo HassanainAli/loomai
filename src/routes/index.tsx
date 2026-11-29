@@ -382,6 +382,7 @@ function Index() {
       {/* Desktop (lg+): landing page with the app embedded in a 3D phone */}
       <div className="hidden lg:block">
         <DesktopLanding
+          onOpen={(mode) => setAuthMode(mode)}
           phoneContent={
             <div className="absolute inset-0 flex flex-col bg-zinc-950">
               {sessionReady ? app : null}
