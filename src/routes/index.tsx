@@ -21,7 +21,9 @@ import { CURRENT_USER_SPEC, MATCHES, rowToMatch, type MatchRow } from "@/loom/ty
 import { GUEST_MODE_ENABLED, ReviewerBar } from "@/loom/guest/GuestMode"; // GUEST MODE
 import { guestDestination, type GuestScreen } from "@/loom/guest/navigation"; // GUEST MODE
 import { AccountMenu, type AccountView } from "@/loom/AccountMenu";
-import { landingScreen } from "@/loom/flow";
+import { landingScreen, showMobileCover } from "@/loom/flow";
+import { MobileCover } from "@/loom/MobileCover";
+import quad from "@/assets/uw-quad-dusk.jpg.asset.json";
 import { notifyMutualGreenlight } from "@/lib/match-notify.functions";
 import { decideGuestMatch } from "@/loom/matchDecisions";
 
@@ -39,6 +41,8 @@ export const Route = createFileRoute("/")({
       { name: "twitter:description", content: "The anti-swipe dating app." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { property: "og:image", content: quad.url },
+      { name: "twitter:image", content: quad.url },
     ],
   }),
   component: Index,
@@ -46,6 +50,8 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [screen, setScreen] = useState<Screen>("auth");
+  const [sessionReady, setSessionReady] = useState(false);
+  const [authMode, setAuthMode] = useState<"signin" | "signup" | null>(null);
   const [accountView, setAccountView] = useState<AccountView | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState<string>("");
@@ -181,13 +187,14 @@ function Index() {
     }
     loadForRef.current = loadFor;
 
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(async ({ data }) => {
       const uid = data.session?.user?.id ?? null;
       if (cancelled) return;
       lastUid.current = uid;
       setUserId(uid);
-      if (uid) loadFor(uid);
+      if (uid) await loadFor(uid);
       else setScreen("auth");
+      if (!cancelled) setSessionReady(true);
     });
 
     // Only re-route when the signed-in account actually changes. Token refreshes
@@ -201,6 +208,7 @@ function Index() {
         loadFor(uid);
       } else {
         setDisplayName("");
+        setAuthMode(null);
         setScreen("auth");
       }
     });
@@ -245,6 +253,9 @@ function Index() {
       )}
       {screen === "auth" && (
         <Auth
+          key={authMode ?? "signin"}
+          initialMode={authMode ?? "signin"}
+          onBack={authMode && !guest ? () => setAuthMode(null) : undefined}
           onNext={() => setScreen("onboard1")}
           onGuest={GUEST_MODE_ENABLED ? () => { setGuest(true); setPassStreak(5); setScreen("onboard1"); } : undefined}
         />
@@ -364,14 +375,16 @@ function Index() {
     <>
       {/* Mobile (<lg): full-screen app shell only */}
       <div className="lg:hidden">
-        <Shell>{app}</Shell>
+        {!sessionReady ? <div className="min-h-[100dvh] bg-background" aria-label="Loading account" /> : showMobileCover(screen, userId, guest, authMode) ? (
+          <MobileCover onJoin={() => setAuthMode("signup")} onSignIn={() => setAuthMode("signin")} />
+        ) : <div className="mobile-auth-enter"><Shell>{app}</Shell></div>}
       </div>
       {/* Desktop (lg+): landing page with the app embedded in a 3D phone */}
       <div className="hidden lg:block">
         <DesktopLanding
           phoneContent={
             <div className="absolute inset-0 flex flex-col bg-zinc-950">
-              {app}
+              {sessionReady ? app : null}
             </div>
           }
         />

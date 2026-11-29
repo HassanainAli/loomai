@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Brand } from "../Shell";
 import { supabase } from "@/integrations/supabase/client";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 type Mode = "signin" | "signup";
 
@@ -40,8 +42,8 @@ export function ageFrom(iso: string, now = new Date()) {
   return age;
 }
 
-export function Auth({ onNext, onGuest }: { onNext: () => void; onGuest?: () => void }) {
-  const [mode, setMode] = useState<Mode>("signin");
+export function Auth({ onNext, onGuest, initialMode = "signin", onBack }: { onNext: () => void; onGuest?: () => void; initialMode?: Mode; onBack?: () => void }) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [name, setName] = useState("");
   const [dob, setDob] = useState("");
   const [email, setEmail] = useState("");
@@ -193,6 +195,7 @@ export function Auth({ onNext, onGuest }: { onNext: () => void; onGuest?: () => 
 
   return (
     <div className="relative flex flex-col h-full bg-black text-white overflow-y-auto">
+      {onBack && !sentTo && <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back to welcome" className="absolute left-4 top-4 z-10 rounded-full text-foreground hover:bg-muted"><ArrowLeft /></Button>}
       <style>{`
         @keyframes loom-shutter { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
         .loom-shutter { animation: loom-shutter 0.45s ease-out both; }

@@ -29,3 +29,4 @@
 - Store private profile photo paths, not signed URLs; storage policies authorize owners and current unblocked matches, with five-minute signed URLs so files are not publicly accessible.
 - Use the shared photo editor for onboarding and account editing; photo changes save independently with compare-and-set ordering, and guest selections remain session-local to avoid writing demo data into live storage.
 - Delete account photo objects through the Storage API before deleting their owner, so storage ownership does not block account deletion.
+- Keep the mobile welcome outside Shell and gate it on resolved session state; explicit auth-mode entry preserves desktop sign-in and skips the cover for signed-in students and guest journeys.

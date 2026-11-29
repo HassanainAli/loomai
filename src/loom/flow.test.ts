@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { landingScreen, secondsUntilPacific8pm, showSkipToDrop } from "./flow";
+import { landingScreen, secondsUntilPacific8pm, showSkipToDrop, showMobileCover } from "./flow";
 
 const base = { inActiveChat: false, hasOpenMatches: false, answeredToday: false };
+
+describe("mobile cover", () => {
+  it("opens before auth for signed-out visitors", () => expect(showMobileCover("auth", null, false, null)).toBe(true));
+  it("does not interrupt signed-in students", () => expect(showMobileCover("auth", "student", false, null)).toBe(false));
+  it("does not interrupt guest navigation", () => expect(showMobileCover("auth", null, true, null)).toBe(false));
+  it("hands off to either chosen auth form", () => {
+    expect(showMobileCover("auth", null, false, "signup")).toBe(false);
+    expect(showMobileCover("auth", null, false, "signin")).toBe(false);
+  });
+});
 
 describe("landingScreen", () => {
   it("active chat opens the chat directly", () => expect(landingScreen({ ...base, inActiveChat: true, hasOpenMatches: true })).toBe("focus"));

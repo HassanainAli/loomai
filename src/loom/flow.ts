@@ -6,6 +6,11 @@ export type LandingInput = {
   answeredToday: boolean;
 };
 
+/** The cover is only for signed-out visitors who have not opened auth or a demo. */
+export function showMobileCover(screen: Screen, userId: string | null, guest: boolean, authMode: "signin" | "signup" | null): boolean {
+  return screen === "auth" && !userId && !guest && authMode === null;
+}
+
 /** Where a signed-in, onboarded student lands based on today's drop state. */
 export function landingScreen(s: LandingInput): Screen {
   if (s.inActiveChat) return "focus"; // matched: Loom is just the chat

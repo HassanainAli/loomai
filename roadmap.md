@@ -4,6 +4,11 @@
 - [x] Loom+ "Why you matched" locked breakdown.
 - [ ] Real end-to-end test with two non-admin student accounts (needs two real .edu signups).
 
+# SCRUM-54: Mobile welcome before auth
+- [x] Add campus-photo cover with Join and Sign in destinations, legal links and quick motion.
+- [x] Preserve desktop landing, guest journey and signed-in landing selection.
+- [x] Verify mobile entry, both auth destinations, back navigation and desktop dialog at 390x844, 843x872 and 1280x1800; 11 entry-rule tests pass. Signed-in bypass covered by rules tests, not a real session.
+
 # Guest journey loop
 - [x] Use descriptive onboarding labels and separate optional account screens from main-journey arrows.
 - [x] Loop guest Focus chat and End connection back to Daily prompt, resetting demo matches only.
