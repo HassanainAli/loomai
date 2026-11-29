@@ -141,6 +141,13 @@
       "when": 1795842412473,
       "tag": "0019_one_greenlight_per_drop",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795992303559,
+      "tag": "0020_energy_soft_preference",
+      "breakpoints": true
     }
   ]
 }

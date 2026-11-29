@@ -30,3 +30,4 @@
 - Use the shared photo editor for onboarding and account editing; photo changes save independently with compare-and-set ordering, and guest selections remain session-local to avoid writing demo data into live storage.
 - Delete account photo objects through the Storage API before deleting their owner, so storage ownership does not block account deletion.
 - Keep the mobile welcome outside Shell and gate it on resolved session state; explicit auth-mode entry preserves desktop sign-in and skips the cover for signed-in students and guest journeys.
+- Energy pacing (Mirror/Counterweight) is a soft preference: `energy_bonus` adds `match_settings.energy_weight` x pacing fit only when both choices agree; cross-energy pairs stay eligible on chemistry so tight pilot pools never leave empty drops.

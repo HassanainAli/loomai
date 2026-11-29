@@ -209,6 +209,7 @@ export type Database = {
           baseline_weight: number
           counterweight_target: number
           daily_weight: number
+          energy_weight: number
           engine_paused: boolean
           feedback_decay_days: number
           feedback_focus_boost: number
@@ -224,6 +225,7 @@ export type Database = {
           baseline_weight?: number
           counterweight_target?: number
           daily_weight?: number
+          energy_weight?: number
           engine_paused?: boolean
           feedback_decay_days?: number
           feedback_focus_boost?: number
@@ -239,6 +241,7 @@ export type Database = {
           baseline_weight?: number
           counterweight_target?: number
           daily_weight?: number
+          energy_weight?: number
           engine_paused?: boolean
           feedback_decay_days?: number
           feedback_focus_boost?: number
@@ -535,6 +538,17 @@ export type Database = {
       end_connection: {
         Args: { p_note: string; p_reason: string; p_thread: string }
         Returns: undefined
+      }
+      energy_bonus: {
+        Args: {
+          ba: string
+          bb: string
+          focus: boolean
+          focus_boost: number
+          pacing: number
+          weight: number
+        }
+        Returns: number
       }
       expire_old_matches: { Args: { p_drop: string }; Returns: undefined }
       gender_fits: { Args: { gender: string; pref: string }; Returns: boolean }
