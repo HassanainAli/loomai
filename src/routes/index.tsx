@@ -238,7 +238,12 @@ function Index() {
       setActiveMatch(sample);
     }
     if (next.screen === "focus") {
-      const chosen = guestMatches.find((match) => match.status === "waiting" || match.status === "mutual");
+      // Preview mode: Focus chat is reachable without a green light, so fall back
+      // to the match already on screen instead of bouncing back to the queue.
+      const chosen = guestMatches.find((match) => match.status === "waiting" || match.status === "mutual")
+        ?? activeMatch
+        ?? guestMatches.find((match) => !match.status || ["pending", "waiting", "mutual"].includes(match.status))
+        ?? guestMatches[0];
       if (!chosen) { setAccountView(null); setScreen("queue"); return; }
       const mutual = { ...chosen, status: "mutual" as const };
       setGuestMatches((matches) => matches.map((match) => match.id === chosen.id ? mutual : match));
