@@ -2,7 +2,7 @@
 // visible cursor and human-paced typing. Delete with src/loom/guest/ before launch.
 import { useEffect, useRef, useState } from "react";
 import { FastForward, Pause, Play, RotateCcw, X } from "lucide-react";
-import alexPortrait from "@/assets/alex-portrait.jpg";
+import alexPortraitAsset from "@/assets/alex-portrait.webp.asset.json";
 import { DEMO_MATCH_NAME, DEMO_SCRIPT, DEMO_SPEEDS, replyDelay, typingDelay, type DemoSpeed } from "./script";
 
 export const DEMO_CHAT_EVENT = "loom-demo:chat";
@@ -176,7 +176,7 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
         await tap(slot, false);
         const input = document.querySelector<HTMLInputElement>('input[aria-label="Choose photo 1"]');
         if (input) {
-          const blob = await (await fetch(alexPortrait)).blob();
+          const blob = await (await fetch(alexPortraitAsset.url)).blob();
           const files = new DataTransfer();
           files.items.add(new File([blob], "alex.jpg", { type: blob.type || "image/jpeg" }));
           input.files = files.files;

@@ -1,4 +1,4 @@
-import eliPortrait from "@/assets/eli-portrait.webp.asset.json";
+import eliPortrait from "@/assets/eli-lake-portrait.jpg.asset.json";
 import mayaPortrait from "@/assets/maya-portrait.webp.asset.json";
 
 export type Screen =
