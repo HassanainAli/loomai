@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useAutoGrow } from "../useAutoGrow";
 import { ArrowUp, Menu } from "lucide-react";
 import { UserSpec } from "../types";
 import { supabase } from "@/integrations/supabase/client";
@@ -55,6 +56,8 @@ export function DailyGate({
 }) {
   const runEmbed = useServerFn(embedDailyAnswer);
   const [answer, setAnswer] = useState("");
+  const answerRef = useRef<HTMLTextAreaElement>(null);
+  useAutoGrow(answerRef, answer);
   const [typingDone, setTypingDone] = useState(false);
   useEffect(() => {
     const timer = window.setTimeout(() => setTypingDone(true), 1000);
@@ -244,12 +247,13 @@ export function DailyGate({
 
       <div className="flex-1" />
 
-      <div className={`px-5 pt-4 ${vv ? "pb-3" : "pb-[max(1.5rem,env(safe-area-inset-bottom))] [:has(>[data-guest-bar])_&]:pb-16"}`}>
+      <div data-composer className={`px-5 pt-4 ${vv ? "pb-3" : "pb-[max(1.5rem,env(safe-area-inset-bottom))] [:has(>[data-guest-bar])_&]:pb-16"}`}>
         {submitError && (
           <p className="text-xs text-red-400 mb-2 px-3">{submitError}</p>
         )}
-        <div className="relative flex items-center w-full bg-secondary border border-border rounded-full pl-5 pr-1.5 py-1.5">
+        <div className="relative flex items-end w-full bg-secondary border border-border rounded-[1.375rem] pl-5 pr-1.5 py-1.5">
           <textarea
+            ref={answerRef}
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             onFocus={(e) => {
@@ -261,7 +265,7 @@ export function DailyGate({
             rows={1}
             maxLength={2000}
             placeholder="Your matches will see this."
-            className="flex-1 min-w-0 bg-transparent text-base text-white placeholder:text-zinc-500 focus:outline-none resize-none leading-6 py-2 max-h-32"
+            className="flex-1 min-w-0 bg-transparent text-base text-white placeholder:text-zinc-500 focus:outline-none resize-none leading-6 py-1.5 overflow-hidden"
           />
           <button
             type="button"

@@ -302,6 +302,8 @@
 }
 
 body.kb-open [data-guest-bar] { display: none; }
+/* Presenter demo: keep the floating control pill clear of the phone app's header. */
+body.demo-on [data-app-shell] { padding-top: calc(max(0.75rem, env(safe-area-inset-top)) + 2.75rem); }
 
 /* Typography helpers */
 @utility type-eyebrow {

@@ -4,6 +4,7 @@ import { Match, MAX_MESSAGE_LENGTH, cleanMessage } from "../types";
 import { Profile } from "./Profile";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { useAutoGrow } from "../useAutoGrow";
 import { DEMO_CHAT_EVENT, type DemoChatDetail } from "../demo/DemoDirector";
 
 interface Msg {
@@ -50,6 +51,8 @@ export function Focus({
   const [autoEnded, setAutoEnded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const draftRef = useRef<HTMLTextAreaElement>(null);
+  useAutoGrow(draftRef, draft);
   const [themTyping, setThemTyping] = useState(false);
 
   // GUEST MODE: the presenter demo scripts the other side of the chat.
@@ -262,20 +265,27 @@ export function Focus({
       </div>
 
       {error && <p className="px-4 pb-1 text-xs text-destructive">{error}</p>}
-      <div className="border-t border-border p-3 flex gap-2">
-        <input
+      <div data-composer className="border-t border-border p-3 flex items-end gap-2">
+        <textarea
+          ref={draftRef}
+          rows={1}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && send()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              send();
+            }
+          }}
           maxLength={MAX_MESSAGE_LENGTH}
           placeholder={ended ? "Connection ended" : "Message…"}
           disabled={ended}
-          className="flex-1 bg-secondary border border-border rounded-full px-5 py-3 text-base focus:outline-none focus:border-foreground disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-1 min-w-0 resize-none overflow-hidden leading-6 bg-secondary border border-border rounded-[1.5rem] px-5 py-3 text-base focus:outline-none focus:border-foreground disabled:opacity-50 disabled:cursor-not-allowed"
         />
         <button
           onClick={send}
           disabled={ended}
-          className="bg-primary text-primary-foreground font-bold px-5 rounded-full text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+          className="h-12 shrink-0 bg-primary text-primary-foreground font-bold px-5 rounded-full text-sm disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Send
         </button>

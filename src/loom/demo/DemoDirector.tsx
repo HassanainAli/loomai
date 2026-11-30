@@ -25,6 +25,7 @@ function emitChat(detail: DemoChatDetail) {
 
 export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => void; onRestart: () => void; onExit: () => void }) {
   const [cursor, setCursor] = useState({ x: -40, y: -40 });
+  const [typing, setTyping] = useState(false);
   const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
   const [step, setStep] = useState("Starting demo");
   const [paused, setPaused] = useState(false);
@@ -69,9 +70,23 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
       all("button").find((b) => (exact ? label(b) === text : label(b).includes(text)) && !(b as HTMLButtonElement).disabled);
     const field = (sel: string) => () => all(sel)[0];
 
+    const scrollParent = (el: HTMLElement) => {
+      let box: HTMLElement | null = el.parentElement;
+      while (box && !(box.scrollHeight > box.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+      return box;
+    };
     const moveTo = async (el: HTMLElement) => {
-      el.scrollIntoView({ block: "center", behavior: reduced.current ? "auto" : "smooth" });
-      await wait(350);
+      const box = scrollParent(el);
+      if (box) {
+        // Center the target inside its own scrolling screen (nested containers ignore scrollIntoView reliably).
+        const b = box.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        const top = box.scrollTop + (r.top - b.top) - (box.clientHeight - r.height) / 2;
+        box.scrollTo({ top: Math.max(0, top), behavior: reduced.current ? "auto" : "smooth" });
+      } else {
+        el.scrollIntoView({ block: "center", behavior: reduced.current ? "auto" : "smooth" });
+      }
+      await wait(reduced.current ? 100 : 550);
       const r = el.getBoundingClientRect();
       const next = { x: r.left + Math.min(r.width / 2, 120), y: r.top + r.height / 2 };
       cursorRef.current = next;
@@ -91,6 +106,7 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
     const type = async (el: HTMLInputElement | HTMLTextAreaElement, text: string) => {
       await tap(el);
       el.focus({ preventScroll: true });
+      setTyping(true);
       let value = "";
       for (const ch of text) {
         value += ch;
@@ -99,6 +115,7 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
       }
       if (s.skip) setNativeValue(el, text);
       await wait(350);
+      setTyping(false);
     };
     const choose = async (el: HTMLSelectElement, value: string) => {
       await tap(el);
@@ -183,7 +200,7 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
         mutualRef.current();
       });
       await section("Focus chat", async () => {
-        const input = (await find(field('input[placeholder="Message…"]'))) as HTMLInputElement;
+        const input = (await find(field('textarea[placeholder="Message…"]'))) as HTMLTextAreaElement;
         emitChat({ type: "reset" });
         await wait(800);
         for (const line of d.chat) {
@@ -215,14 +232,20 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onExit();
-      if (e.key === " " && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
+      // The demo owns the keyboard while it runs, including while Alex "types" in a focused field.
+      if (e.key === " " || e.code === "Space") {
         e.preventDefault();
         setPaused((p) => !p);
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [onExit]);
+
+  useEffect(() => {
+    document.body.classList.add("demo-on");
+    return () => document.body.classList.remove("demo-on");
+  }, []);
 
   const ctl = "flex h-8 w-8 items-center justify-center rounded-full text-foreground/80 hover:bg-white/10 hover:text-foreground disabled:opacity-30";
   return (
@@ -230,7 +253,8 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
       <div aria-hidden className="pointer-events-none fixed inset-0 z-[300]">
         <div
           className="absolute left-0 top-0 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#FF2BD6]/70 shadow-[0_0_18px_4px_rgba(255,43,214,0.65)]"
-          style={{ transform: `translate(${cursor.x}px, ${cursor.y}px) translate(-50%, -50%)`, transition: reduced.current ? "none" : "transform 600ms cubic-bezier(0.22, 1, 0.36, 1)" }}
+          data-demo-cursor
+          style={{ opacity: typing ? 0 : 1, transform: `translate(${cursor.x}px, ${cursor.y}px) translate(-50%, -50%)`, transition: reduced.current ? "opacity 150ms" : "transform 600ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease" }}
         />
         {ripples.map((p) => (
           <span key={p.id} className="demo-ripple absolute h-12 w-12 rounded-full border-2 border-[#FF2BD6]" style={{ left: p.x - 24, top: p.y - 24 }} />
