@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { ELI_SAMPLE, MATCHES, MAYA_SAMPLE } from "../types";
-import { guestCard, guestProfile } from "./mockProfile";
+import {
+  ALEX_GUEST_PHOTO,
+  guestCard,
+  guestProfile,
+  resetGuestPhotos,
+  restoreGuestPhotos,
+} from "./mockProfile";
 
 describe("guest profile data", () => {
   it("keeps Maya and Eli as the two guest matches", () => {
@@ -25,8 +31,20 @@ describe("guest profile data", () => {
     }
   });
 
-  it("starts Alex with no photo so it has to be added in the Spec Sheet", () => {
-    expect(guestProfile.photos).toEqual([]);
+  it("keeps Alex's portrait in the guest profile so Preview always shows one", () => {
+    expect(guestProfile.photos).toEqual([ALEX_GUEST_PHOTO]);
+  });
+
+  it("clears Alex's portrait only for the presenter demo, then restores it", () => {
+    try {
+      resetGuestPhotos();
+      expect(guestProfile.photos).toEqual([]);
+      expect(guestCard().photos).toEqual([]);
+    } finally {
+      restoreGuestPhotos();
+    }
+    expect(guestProfile.photos).toEqual([ALEX_GUEST_PHOTO]);
+    expect(guestCard().photos).toEqual([ALEX_GUEST_PHOTO]);
   });
 
   it("keeps guest edits local instead of changing the sample match", () => {

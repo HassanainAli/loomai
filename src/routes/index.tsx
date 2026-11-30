@@ -10,7 +10,7 @@ import { Onboard2 } from "@/loom/screens/Onboard2";
 import { Onboard3 } from "@/loom/screens/Onboard3";
 import { SpecSheet } from "@/loom/screens/SpecSheet";
 import { DailyGate } from "@/loom/screens/DailyGate";
-import { guestProfile } from "@/loom/guest/mockProfile"; // GUEST MODE
+import { guestProfile, resetGuestPhotos, restoreGuestPhotos } from "@/loom/guest/mockProfile"; // GUEST MODE
 import { Anticipation } from "@/loom/screens/Anticipation";
 import { Queue } from "@/loom/screens/Queue";
 import { Profile } from "@/loom/screens/Profile";
@@ -255,8 +255,9 @@ function Index() {
 
   // GUEST MODE: hidden presenter demo (triple-tap the yellow period, or ?autoplay=1).
   const [demoRun, setDemoRun] = useState<number | null>(null);
-  const exitGuest = () => { setGlSent(null); setAccountView(null); setGuest(false); setGuestMatches(MATCHES); setScreen("auth"); };
+  const exitGuest = () => { setGlSent(null); setAccountView(null); setGuest(false); setGuestMatches(MATCHES); setScreen("auth"); restoreGuestPhotos(); };
   const startDemo = () => {
+    resetGuestPhotos();
     setGlSent(null);
     setAccountView(null);
     setAuthMode(null);
