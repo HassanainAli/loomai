@@ -231,7 +231,13 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onExit();
+      if (e.key === "Escape") {
+        // End the whole demo in one step; stop the landing modal from also handling this key.
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        onExit();
+        return;
+      }
       // The demo owns the keyboard while it runs, including while Alex "types" in a focused field.
       if (e.key === " " || e.code === "Space") {
         e.preventDefault();

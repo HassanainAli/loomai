@@ -417,6 +417,7 @@ function Index() {
         <DesktopLanding
           onOpen={(mode) => setAuthMode(mode)}
           openSignal={demoRun}
+          onClose={() => { if (demoRun !== null) { setDemoRun(null); exitGuest(); } }}
           phoneContent={
             <div className="absolute inset-0 flex flex-col bg-zinc-950">
               {sessionReady ? app : null}

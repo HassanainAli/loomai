@@ -18,11 +18,12 @@ const BEATS = [
   },
 ];
 
-export function DesktopLanding({ phoneContent, onOpen, openSignal = null }: { phoneContent: ReactNode; onOpen?: (mode: "signin" | "signup") => void; openSignal?: number | null }) {
+export function DesktopLanding({ phoneContent, onOpen, onClose, openSignal = null }: { phoneContent: ReactNode; onOpen?: (mode: "signin" | "signup") => void; onClose?: () => void; openSignal?: number | null }) {
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   // Presenter demo: opens the phone so the scripted journey is visible.
-  useEffect(() => { if (openSignal !== null) setOpen(true); }, [openSignal]);
+  // When the demo ends (signal returns to null), close the phone with the normal exit animation.
+  useEffect(() => { if (openSignal !== null) setOpen(true); else if (open) close(); }, [openSignal]);
 
   const openAs = (mode: "signin" | "signup") => {
     onOpen?.(mode);
@@ -32,6 +33,7 @@ export function DesktopLanding({ phoneContent, onOpen, openSignal = null }: { ph
   const close = () => {
     if (closing) return;
     setClosing(true);
+    onClose?.();
     window.setTimeout(() => {
       setOpen(false);
       setClosing(false);

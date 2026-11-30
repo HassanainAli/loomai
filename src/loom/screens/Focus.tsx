@@ -222,16 +222,21 @@ export function Focus({
             </button>
           )}
         </div>
-        <p
+        {ended && <p
           className={`px-4 pb-2 text-[10px] font-black uppercase tracking-widest text-center ${
             ended ? "text-muted-foreground" : "text-primary"
           }`}
         >
-          {autoEnded ? "This connection ended after 48 hours of quiet" : ended ? "This connection has ended" : "Focus Mode · Daily matching paused"}
-        </p>
+          {autoEnded ? "This connection ended after 48 hours of quiet" : "This connection has ended"}
+        </p>}
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
+        {!ended && (
+          <p className="pt-1 pb-2 text-center text-[11px] text-muted-foreground/70">
+            Focus Mode · Daily drops paused while you're connected
+          </p>
+        )}
         {messages.length === 0 && !ended && (
           <p className="text-sm text-muted-foreground text-center mt-8">
             You both said yes. Say hi.
