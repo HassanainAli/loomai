@@ -53,3 +53,6 @@
 - [x] Sync live and guest queue, safe back navigation, explicit passes and completion states.
 - [x] Run 33 decision/navigation regressions and verify guest exploration, greenlight locking, Focus loop and two-pass completion on phone and desktop.
 - [ ] Verify authenticated decisions, concurrent tabs and mutual chat with real accounts. Blocked: temporary test-account creation fails with an internal gateway error.
+
+# SCRUM-55: Presenter autoplay demo
+- [x] Triple-tap the yellow period or open `?autoplay=1` to run Alex's scripted journey with a visible cursor, typing, controls and a longer Maya chat.

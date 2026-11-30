@@ -95,6 +95,13 @@ export function DailyGate({
   ).split(" ")[0];
 
   async function handleSubmit() {
+    // GUEST MODE: nothing is saved; move straight to the countdown.
+    if (isGuest) {
+      if (answer.trim().length < 15) return;
+      setAnswer("");
+      onSubmit();
+      return;
+    }
     const { data: userData, error: userErr } = await supabase.auth.getUser();
     const activeUserId = userData?.user?.id ?? null;
     console.log("[DailyGate] latest auth user before prompt insert", {

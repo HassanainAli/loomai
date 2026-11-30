@@ -26,6 +26,8 @@ import { MobileCover } from "@/loom/MobileCover";
 import quad from "@/assets/uw-quad-dusk.jpg.asset.json";
 import { notifyMutualGreenlight } from "@/lib/match-notify.functions";
 import { decideGuestMatch } from "@/loom/matchDecisions";
+import { DemoDirector } from "@/loom/demo/DemoDirector"; // GUEST MODE: presenter demo
+import { DEMO_TRIGGER_EVENT } from "@/loom/Wordmark";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -246,10 +248,38 @@ function Index() {
     setScreen(next.screen);
   };
 
+  // GUEST MODE: hidden presenter demo (triple-tap the yellow period, or ?autoplay=1).
+  const [demoRun, setDemoRun] = useState<number | null>(null);
+  const exitGuest = () => { setGlSent(null); setAccountView(null); setGuest(false); setGuestMatches(MATCHES); setScreen("auth"); };
+  const startDemo = () => {
+    setGlSent(null);
+    setAccountView(null);
+    setAuthMode(null);
+    setGuest(true);
+    setPassStreak(0);
+    setGuestMatches(MATCHES);
+    setActiveMatch(null);
+    setProfileNotice(null);
+    setUserSpec(CURRENT_USER_SPEC);
+    setOnboarding({ intention: null, seeds: [], balance: "mirror" });
+    setScreen("onboard1");
+    setDemoRun((n) => (n ?? 0) + 1);
+  };
+  const startDemoRef = useRef(startDemo);
+  startDemoRef.current = startDemo;
+  useEffect(() => {
+    if (!sessionReady) return;
+    const start = () => startDemoRef.current();
+    window.addEventListener(DEMO_TRIGGER_EVENT, start);
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("autoplay") === "1" || params.get("demo") === "1") start();
+    return () => window.removeEventListener(DEMO_TRIGGER_EVENT, start);
+  }, [sessionReady]);
+
   const app = (
     <>
-      {guest && (
-        <ReviewerBar screen={accountView === "preview" ? "publicProfile" : accountView === "edit" ? "editProfile" : screen} onJump={guestJump} onExit={() => { setGlSent(null); setAccountView(null); setGuest(false); setGuestMatches(MATCHES); setScreen("auth"); }} />
+      {guest && demoRun === null && (
+        <ReviewerBar screen={accountView === "preview" ? "publicProfile" : accountView === "edit" ? "editProfile" : screen} onJump={guestJump} onExit={exitGuest} />
       )}
       {screen === "auth" && (
         <Auth
@@ -373,6 +403,9 @@ function Index() {
 
   return (
     <>
+      {demoRun !== null && (
+        <DemoDirector key={demoRun} onMutual={() => guestJump("focus")} onRestart={startDemo} onExit={() => { setDemoRun(null); exitGuest(); }} />
+      )}
       {/* Mobile (<lg): full-screen app shell only */}
       <div className="lg:hidden">
         {!sessionReady ? <div className="min-h-[100dvh] bg-background" aria-label="Loading account" /> : showMobileCover(screen, userId, guest, authMode) ? (
@@ -383,6 +416,7 @@ function Index() {
       <div className="hidden lg:block">
         <DesktopLanding
           onOpen={(mode) => setAuthMode(mode)}
+          openSignal={demoRun}
           phoneContent={
             <div className="absolute inset-0 flex flex-col bg-zinc-950">
               {sessionReady ? app : null}

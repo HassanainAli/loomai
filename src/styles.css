@@ -444,3 +444,8 @@ body.kb-open [data-guest-bar] { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .mobile-cover-copy, .mobile-auth-enter { animation: none; }
 }
+
+/* SCRUM-55 presenter demo: tap ripple under the simulated cursor */
+@keyframes demo-ripple { from { transform: scale(0.3); opacity: 0.9; } to { transform: scale(1.4); opacity: 0; } }
+.demo-ripple { animation: demo-ripple 600ms ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .demo-ripple { animation-duration: 1ms; } }

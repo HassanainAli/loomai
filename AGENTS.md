@@ -31,3 +31,4 @@
 - Delete account photo objects through the Storage API before deleting their owner, so storage ownership does not block account deletion.
 - Keep the mobile welcome outside Shell and gate it on resolved session state; explicit auth-mode entry preserves desktop sign-in and skips the cover for signed-in students and guest journeys.
 - Energy pacing (Mirror/Counterweight) is a soft preference: `energy_bonus` adds `match_settings.energy_weight` x pacing fit only when both choices agree; cross-energy pairs stay eligible on chemistry so tight pilot pools never leave empty drops.
+- The presenter autoplay demo (`src/loom/demo/`, started by triple-tapping the wordmark period or `?autoplay=1`) drives the real guest screens through the DOM and only ever runs in guest mode, so it never writes live data and stays in sync with the actual UI; delete it with guest mode.

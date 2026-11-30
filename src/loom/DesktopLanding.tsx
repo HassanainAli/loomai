@@ -18,9 +18,11 @@ const BEATS = [
   },
 ];
 
-export function DesktopLanding({ phoneContent, onOpen }: { phoneContent: ReactNode; onOpen?: (mode: "signin" | "signup") => void }) {
+export function DesktopLanding({ phoneContent, onOpen, openSignal = null }: { phoneContent: ReactNode; onOpen?: (mode: "signin" | "signup") => void; openSignal?: number | null }) {
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
+  // Presenter demo: opens the phone so the scripted journey is visible.
+  useEffect(() => { if (openSignal !== null) setOpen(true); }, [openSignal]);
 
   const openAs = (mode: "signin" | "signup") => {
     onOpen?.(mode);

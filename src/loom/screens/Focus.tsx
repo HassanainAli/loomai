@@ -4,6 +4,7 @@ import { Match, MAX_MESSAGE_LENGTH, cleanMessage } from "../types";
 import { Profile } from "./Profile";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { DEMO_CHAT_EVENT, type DemoChatDetail } from "../demo/DemoDirector";
 
 interface Msg {
   id: string;
@@ -49,6 +50,20 @@ export function Focus({
   const [autoEnded, setAutoEnded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const [themTyping, setThemTyping] = useState(false);
+
+  // GUEST MODE: the presenter demo scripts the other side of the chat.
+  useEffect(() => {
+    if (!isGuest) return;
+    const onDemo = (e: Event) => {
+      const d = (e as CustomEvent<DemoChatDetail>).detail;
+      if (d.type === "reset") setMessages([]);
+      else if (d.type === "typing") setThemTyping(d.on);
+      else setMessages((prev) => [...prev, { id: `d${Date.now()}${prev.length}`, from: "them", text: d.text }]);
+    };
+    window.addEventListener(DEMO_CHAT_EVENT, onDemo);
+    return () => window.removeEventListener(DEMO_CHAT_EVENT, onDemo);
+  }, [isGuest]);
 
   const toMsg = (r: Row): Msg => ({
     id: r.id,
@@ -112,7 +127,7 @@ export function Focus({
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
-  }, [messages.length]);
+  }, [messages.length, themTyping]);
 
   async function handleEject(reason: string, note: string) {
     if (live) {
@@ -234,6 +249,15 @@ export function Focus({
             )}
           </div>
         ))}
+        {themTyping && (
+          <div className="flex justify-start">
+            <div role="status" aria-label="Typing" className="flex h-10 w-16 items-center justify-center gap-1.5 rounded-2xl rounded-bl-md border border-border bg-card">
+              {[0, 1, 2].map((i) => (
+                <span key={i} className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground" style={{ animationDelay: `${i * 150}ms` }} />
+              ))}
+            </div>
+          </div>
+        )}
         <div ref={bottomRef} />
       </div>
 
