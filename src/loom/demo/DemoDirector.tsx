@@ -2,6 +2,7 @@
 // visible cursor and human-paced typing. Delete with src/loom/guest/ before launch.
 import { useEffect, useRef, useState } from "react";
 import { FastForward, Pause, Play, RotateCcw, X } from "lucide-react";
+import alexPortrait from "@/assets/alex-portrait.jpg";
 import { DEMO_MATCH_NAME, DEMO_SCRIPT, DEMO_SPEEDS, replyDelay, typingDelay, type DemoSpeed } from "./script";
 
 export const DEMO_CHAT_EVENT = "loom-demo:chat";
@@ -93,14 +94,14 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
       setCursor(next);
       await wait(650);
     };
-    const tap = async (el: HTMLElement) => {
+    const tap = async (el: HTMLElement, press = true) => {
       await moveTo(el);
       const { x, y } = cursorRef.current;
       const id = Date.now() + Math.random();
       setRipples((list) => [...list, { id, x, y }]);
       setTimeout(() => setRipples((list) => list.filter((p) => p.id !== id)), 650);
       await wait(140);
-      el.click();
+      if (press) el.click();
       await wait(450);
     };
     const type = async (el: HTMLInputElement | HTMLTextAreaElement, text: string) => {
@@ -169,6 +170,20 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
         }
         await type((await find(field("#hobby-input"))) as HTMLInputElement, d.typedHobby);
         await tap(await find(button("Add interest")));
+        // Show the tap on the main photo slot, then hand the real photo editor a file
+        // (no system file picker), so it runs its normal compress-and-preview path.
+        const slot = await find(() => all("button").find((b) => /^(Upload|Replace) photo 1$/.test(label(b))));
+        await tap(slot, false);
+        const input = document.querySelector<HTMLInputElement>('input[aria-label="Choose photo 1"]');
+        if (input) {
+          const blob = await (await fetch(alexPortrait)).blob();
+          const files = new DataTransfer();
+          files.items.add(new File([blob], "alex.jpg", { type: blob.type || "image/jpeg" }));
+          input.files = files.files;
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        await find(() => all('img[alt="Photo 1"]')[0]);
+        await wait(900);
         await tap(await find(button("Complete Profile")));
       });
       await section("Daily prompt", async () => {

@@ -13,14 +13,20 @@ describe("guest profile data", () => {
     expect(MAYA_SAMPLE.pace).not.toBe(ELI_SAMPLE.pace);
   });
 
-  it("uses the same default public profile as the shared sample fixture", () => {
-    const { id, status, ...sample } = ELI_SAMPLE;
-    expect(guestCard()).toEqual({ ...sample, id: "me", name: "Alex" });
-    expect(guestProfile.name).toBe("Alex");
-    expect(ELI_SAMPLE.name).toBe("Eli");
-    expect(guestProfile.seeds).toEqual([
-      ELI_SAMPLE.conflictAnswer, ELI_SAMPLE.sundayAnswer, ELI_SAMPLE.pace,
-    ]);
+  it("gives Alex his own profile instead of copying a sample match", () => {
+    const alex = guestCard();
+    expect(alex.name).toBe("Alex");
+    for (const m of MATCHES) {
+      expect(alex.dailyAnswer).not.toBe(m.dailyAnswer);
+      expect(alex.conflictAnswer).not.toBe(m.conflictAnswer);
+      expect(alex.sundayAnswer).not.toBe(m.sundayAnswer);
+      expect(alex.pace).not.toBe(m.pace);
+      expect(alex.hobbies).not.toEqual(m.hobbies);
+    }
+  });
+
+  it("starts Alex with no photo so it has to be added in the Spec Sheet", () => {
+    expect(guestProfile.photos).toEqual([]);
   });
 
   it("keeps guest edits local instead of changing the sample match", () => {
