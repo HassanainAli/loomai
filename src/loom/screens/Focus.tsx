@@ -192,38 +192,41 @@ export function Focus({
 
   return (
     <div className="flex flex-col h-full">
-      <div className="border-b border-border px-4 pt-12 pb-3 flex items-center justify-between bg-background">
-        <div className="flex items-center gap-3">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={() => setShowProfile(true)}
-            aria-label={`View ${match.name}'s profile`}
-            title={`View ${match.name}'s profile`}
-            className="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-secondary to-muted-foreground p-0"
-          />
-          <h2 className="font-black text-base leading-tight">{match.name}</h2>
+      <div className="border-b border-border bg-background">
+        <div className="px-4 pt-12 pb-2 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => setShowProfile(true)}
+              aria-label={`View ${match.name}'s profile`}
+              title={`View ${match.name}'s profile`}
+              className="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-secondary to-muted-foreground p-0"
+            />
+            <h2 className="font-black text-base leading-tight">{match.name}</h2>
+          </div>
+          {ended ? (
+            <button
+              onClick={onEject}
+              className="text-xs font-bold border border-border rounded-full px-3 py-1.5 hover:bg-secondary transition-colors"
+            >
+              Back to matches
+            </button>
+          ) : (
+            <button
+              onClick={() => setEjecting(true)}
+              className="text-xs font-bold border border-border rounded-full px-3 py-1.5 hover:bg-secondary transition-colors"
+            >
+              End Connection
+            </button>
+          )}
         </div>
-        {ended ? (
-          <button
-            onClick={onEject}
-            className="text-xs font-bold border border-border rounded-full px-3 py-1.5 hover:bg-secondary transition-colors"
-          >
-            Back to matches
-          </button>
-        ) : (
-          <button
-            onClick={() => setEjecting(true)}
-            className="text-xs font-bold border border-border rounded-full px-3 py-1.5 hover:bg-secondary transition-colors"
-          >
-            End Connection
-          </button>
-        )}
-      </div>
-
-      <div className="px-4 py-2 bg-primary/20 border-b border-border">
-        <p className="text-[10px] font-black uppercase tracking-widest text-center">
+        <p
+          className={`px-4 pb-2 text-[10px] font-black uppercase tracking-widest text-center ${
+            ended ? "text-muted-foreground" : "text-primary"
+          }`}
+        >
           {autoEnded ? "This connection ended after 48 hours of quiet" : ended ? "This connection has ended" : "Focus Mode · Daily matching paused"}
         </p>
       </div>
@@ -264,31 +267,37 @@ export function Focus({
         <div ref={bottomRef} />
       </div>
 
-      {error && <p className="px-4 pb-1 text-xs text-destructive">{error}</p>}
-      <div data-composer className="border-t border-border p-3 flex items-end gap-2">
-        <textarea
-          ref={draftRef}
-          rows={1}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              send();
-            }
-          }}
-          maxLength={MAX_MESSAGE_LENGTH}
-          placeholder={ended ? "Connection ended" : "Message…"}
-          disabled={ended}
-          className="flex-1 min-w-0 resize-none overflow-hidden leading-6 bg-secondary border border-border rounded-[1.5rem] px-5 py-3 text-base focus:outline-none focus:border-foreground disabled:opacity-50 disabled:cursor-not-allowed"
-        />
-        <button
-          onClick={send}
-          disabled={ended}
-          className="h-12 shrink-0 bg-primary text-primary-foreground font-bold px-5 rounded-full text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          Send
-        </button>
+      <div data-composer className="px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] [:has(>[data-guest-bar])_&]:pb-16">
+        {error && (
+          <p className="text-xs text-destructive mb-2 px-3">{error}</p>
+        )}
+        <div className="relative flex items-end w-full bg-secondary border border-border rounded-[1.375rem] pl-5 pr-1.5 py-1.5">
+          <textarea
+            ref={draftRef}
+            rows={1}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                send();
+              }
+            }}
+            maxLength={MAX_MESSAGE_LENGTH}
+            placeholder={ended ? "Connection ended" : "Message…"}
+            disabled={ended}
+            className="flex-1 min-w-0 bg-transparent text-base text-white placeholder:text-zinc-500 focus:outline-none resize-none leading-6 py-1.5 overflow-hidden disabled:opacity-50"
+          />
+          <button
+            type="button"
+            onClick={send}
+            disabled={ended}
+            aria-label="Send"
+            className="shrink-0 ml-2 w-9 h-9 rounded-full bg-yellow-400 text-black flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:bg-yellow-300 transition-colors"
+          >
+            <ArrowUp className="w-5 h-5" strokeWidth={2.5} />
+          </button>
+        </div>
       </div>
 
       {ejecting && (
