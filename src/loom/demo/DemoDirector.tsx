@@ -282,7 +282,7 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
     <>
       <div aria-hidden className="pointer-events-none fixed inset-0 z-[300]">
         <div
-          className="absolute left-0 top-0 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#FF2BD6]/70 shadow-[0_0_18px_4px_rgba(255,43,214,0.65)]"
+          className="absolute left-0 top-0 h-6 w-6 rounded-full border-2 border-white bg-[#FF2BD6]/70 shadow-[0_0_18px_4px_rgba(255,43,214,0.65)]"
           data-demo-cursor
           style={{ opacity: typing ? 0 : 1, transform: `translate(${cursor.x}px, ${cursor.y}px) translate(-50%, -50%)`, transition: reduced.current ? "opacity 150ms" : "transform 600ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease" }}
         />
