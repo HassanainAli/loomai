@@ -27,6 +27,7 @@ import { notifyMutualGreenlight } from "@/lib/match-notify.functions";
 import { decideGuestMatch } from "@/loom/matchDecisions";
 import { DemoDirector } from "@/loom/demo/DemoDirector"; // GUEST MODE: presenter demo
 import { DEMO_TRIGGER_EVENT } from "@/loom/Wordmark";
+import quadSocial from "@/assets/quad-social.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -42,7 +43,12 @@ export const Route = createFileRoute("/")({
       { name: "twitter:title", content: "loom. | Two matches a day. No swiping." },
       { name: "twitter:description", content: "The dating app with no swiping. Drops at 8:00 PM." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: new URL(quadSocial.url, "https://tryloom.cc").href },
+      { name: "twitter:image", content: new URL(quadSocial.url, "https://tryloom.cc").href },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "The UW Quad at dusk with cherry blossoms" },
     ],
   }),
   component: Index,
