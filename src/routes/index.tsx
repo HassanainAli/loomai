@@ -23,7 +23,6 @@ import { guestDestination, type GuestScreen } from "@/loom/guest/navigation"; //
 import { AccountMenu, type AccountView } from "@/loom/AccountMenu";
 import { landingScreen, showMobileCover } from "@/loom/flow";
 import { MobileCover } from "@/loom/MobileCover";
-import quad from "@/assets/uw-quad-dusk.jpg.asset.json";
 import { notifyMutualGreenlight } from "@/lib/match-notify.functions";
 import { decideGuestMatch } from "@/loom/matchDecisions";
 import { DemoDirector } from "@/loom/demo/DemoDirector"; // GUEST MODE: presenter demo
@@ -32,19 +31,18 @@ import { DEMO_TRIGGER_EVENT } from "@/loom/Wordmark";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Loom — Two matches a day. No swiping." },
+      { title: "loom. | Two matches a day. No swiping." },
       {
         name: "description",
         content:
-          "The anti-swipe dating app.",
+          "The dating app with no swiping. Drops at 8:00 PM.",
       },
-      { property: "og:title", content: "Loom — Two matches a day. No swiping." },
-      { property: "og:description", content: "The anti-swipe dating app." },
-      { name: "twitter:description", content: "The anti-swipe dating app." },
+      { property: "og:title", content: "loom. | Two matches a day. No swiping." },
+      { property: "og:description", content: "The dating app with no swiping. Drops at 8:00 PM." },
+      { name: "twitter:title", content: "loom. | Two matches a day. No swiping." },
+      { name: "twitter:description", content: "The dating app with no swiping. Drops at 8:00 PM." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { property: "og:image", content: quad.url },
-      { name: "twitter:image", content: quad.url },
     ],
   }),
   component: Index,

@@ -11,7 +11,7 @@ export const Route = createFileRoute("/admin")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Not found — loom." },
+      { title: "Not found | loom." },
       { name: "robots", content: "noindex, nofollow" },
       { name: "description", content: "Page not found." },
       { property: "og:title", content: "loom." },
