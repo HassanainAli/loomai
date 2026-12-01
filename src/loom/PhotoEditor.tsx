@@ -6,6 +6,7 @@ import { compressProfilePhoto } from "@/lib/image-compress";
 import { guestProfile } from "./guest/mockProfile";
 import { canCompletePhotos, PHOTO_BUCKET, removePhoto, replacePhoto } from "./photoRules";
 import { signProfilePhotos } from "./useProfilePhotos";
+import { DEMO_PHOTO_EVENT } from "./demo/DemoDirector"; // GUEST MODE: presenter demo
 
 export function PhotoEditor({ userId, isGuest, onState }: {
   userId: string | null; isGuest: boolean;
@@ -56,6 +57,20 @@ export function PhotoEditor({ userId, isGuest, onState }: {
     void load();
     return () => { off = true; alive.current = false; };
   }, [userId, isGuest, revision]);
+
+  // GUEST MODE: the presenter demo sets Alex's main photo directly, session-only.
+  useEffect(() => {
+    if (!isGuest) return;
+    const onPhoto = (e: Event) => {
+      const url = (e as CustomEvent<{ url?: string }>).detail?.url;
+      if (!url || lock.current) return;
+      const next = replacePhoto([...guestProfile.photos], 0, url);
+      guestProfile.photos = [...next];
+      setPaths(next); setUrls(next); setError(null); setReady(true);
+    };
+    window.addEventListener(DEMO_PHOTO_EVENT, onPhoto);
+    return () => window.removeEventListener(DEMO_PHOTO_EVENT, onPhoto);
+  }, [isGuest]);
 
   async function commit(next: string[]) {
     if (isGuest) { guestProfile.photos = [...next]; return; }

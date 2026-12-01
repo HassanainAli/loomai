@@ -16,7 +16,7 @@ export const DEMO_SCRIPT = {
   classYear: "Senior",
   major: "Computer Science",
   typedHobby: "Photography",
-  pickedHobbies: ["Movies", "Cooking"],
+  pickedHobbies: ["Coffee", "Thrifting"],
   dailyAnswer: "Odegaard at 9am is a social event, not a study spot. Real work happens on the fourth floor of Suzzallo.",
   chat: [
     { from: "me", text: "Hey Maya! Your rainy walk and hot chocolate answer sold me." },

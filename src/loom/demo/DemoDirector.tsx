@@ -6,6 +6,8 @@ import alexPortraitAsset from "@/assets/alex-portrait.webp.asset.json";
 import { DEMO_MATCH_NAME, DEMO_SCRIPT, DEMO_SPEEDS, replyDelay, typingDelay, type DemoSpeed } from "./script";
 
 export const DEMO_CHAT_EVENT = "loom-demo:chat";
+/** Guest-only: hands the photo editor Alex's portrait directly (browsers block scripted file pickers). */
+export const DEMO_PHOTO_EVENT = "loom-demo:photo";
 export type DemoChatDetail = { type: "reset" } | { type: "typing"; on: boolean } | { type: "message"; text: string };
 
 class Aborted extends Error {}
@@ -129,13 +131,26 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
       await run();
       s.skip = false;
     };
+    // Human-paced read-through: linger on the top of the profile, then ease down in short
+    // scrolls with reading pauses, like a thumb working down the page.
     const glide = async (anchor: HTMLElement, steps: number) => {
-      let box: HTMLElement | null = anchor.parentElement;
-      while (box && !(box.scrollHeight > box.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+      const box = scrollParent(anchor);
       if (!box) return;
+      await wait(2200);
       for (let i = 1; i <= steps; i++) {
-        box.scrollTo({ top: ((box.scrollHeight - box.clientHeight) * i) / steps, behavior: reduced.current ? "auto" : "smooth" });
-        await wait(1300);
+        const from = box.scrollTop;
+        const to = ((box.scrollHeight - box.clientHeight) * i) / steps;
+        if (reduced.current) box.scrollTop = to;
+        else {
+          const frames = 22;
+          for (let f = 1; f <= frames; f++) {
+            const t = f / frames;
+            const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            box.scrollTop = from + (to - from) * ease;
+            await wait(40);
+          }
+        }
+        await wait(1400 + Math.random() * 500);
       }
     };
 
@@ -170,18 +185,12 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
         }
         await type((await find(field("#hobby-input"))) as HTMLInputElement, d.typedHobby);
         await tap(await find(button("Add interest")));
-        // Show the tap on the main photo slot, then hand the real photo editor a file
-        // (no system file picker), so it runs its normal compress-and-preview path.
+        // Show the tap on the main photo slot, then hand every guest photo editor Alex's
+        // portrait directly: no system file picker, works on phone and desktop browsers.
         const slot = await find(() => all("button").find((b) => /^(Upload|Replace) photo 1$/.test(label(b))));
         await tap(slot, false);
-        const input = document.querySelector<HTMLInputElement>('input[aria-label="Choose photo 1"]');
-        if (input) {
-          const blob = await (await fetch(alexPortraitAsset.url)).blob();
-          const files = new DataTransfer();
-          files.items.add(new File([blob], "alex.jpg", { type: blob.type || "image/jpeg" }));
-          input.files = files.files;
-          input.dispatchEvent(new Event("change", { bubbles: true }));
-        }
+        await wait(500);
+        window.dispatchEvent(new CustomEvent(DEMO_PHOTO_EVENT, { detail: { url: alexPortraitAsset.url } }));
         await find(() => all('img[alt="Photo 1"]')[0]);
         await wait(900);
         await tap(await find(button("Complete Profile")));
@@ -203,7 +212,7 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
       });
       await section("Tonight's match", async () => {
         const cta = await find(button("View Alignment Spec"));
-        await glide(cta, 3);
+        await glide(cta, 5);
         await tap(await find(button("View Alignment Spec")));
         await wait(2600);
         await tap(await find(() => all('[aria-label="Alignment Spec"] button[aria-label="Close"]')[0]));
