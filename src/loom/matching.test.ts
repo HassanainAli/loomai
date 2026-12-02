@@ -48,3 +48,10 @@ describe("campus threshold", () => {
       .toBe("Unlocking UW: 14 / 20 students verified for the first drop.");
   });
 });
+
+import { inviteText } from "./types";
+describe("quality floor messaging", () => {
+  it("entered but unmatched explains no filler was sent", () =>
+    expect(emptyQueueMessage({ answered_today: false, had_match_last_drop: false, in_active_chat: false, entered_last_drop: true })).toMatch(/No strong match/));
+  it("invite names the student's campus", () => expect(inviteText("UW Bothell")).toContain("UW Bothell"));
+});

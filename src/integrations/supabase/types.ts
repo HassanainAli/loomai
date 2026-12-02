@@ -19,21 +19,22 @@ export type Database = {
           action: string
           admin_id: string
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           admin_id: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
         }
         Update: {
           action?: string
           admin_id?: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
         }
         Relationships: []
@@ -47,6 +48,7 @@ export type Database = {
           prompt_text: string
           sequence: number
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -72,6 +74,7 @@ export type Database = {
           match_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           drop_date: string
@@ -99,6 +102,7 @@ export type Database = {
           granted_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           granted_at?: string
           user_id: string
@@ -118,6 +122,7 @@ export type Database = {
           started_at: string
           triggered_by: string
         }
+        ComputedFields: never
         Insert: {
           drop_date: string
           id?: string
@@ -147,6 +152,7 @@ export type Database = {
           thread_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -178,6 +184,7 @@ export type Database = {
           sender_id: string
           thread_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -219,8 +226,10 @@ export type Database = {
           intent_bonus: number
           max_matches_per_user: number
           min_campus_participants: number
+          min_match_score: number
           repeat_cooldown_days: number
         }
+        ComputedFields: never
         Insert: {
           baseline_weight?: number
           counterweight_target?: number
@@ -235,6 +244,7 @@ export type Database = {
           intent_bonus?: number
           max_matches_per_user?: number
           min_campus_participants?: number
+          min_match_score?: number
           repeat_cooldown_days?: number
         }
         Update: {
@@ -251,6 +261,7 @@ export type Database = {
           intent_bonus?: number
           max_matches_per_user?: number
           min_campus_participants?: number
+          min_match_score?: number
           repeat_cooldown_days?: number
         }
         Relationships: []
@@ -267,6 +278,7 @@ export type Database = {
           user_a: string
           user_b: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           drop_date: string
@@ -307,6 +319,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           base_sim?: number | null
           created_at?: string
@@ -350,6 +363,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance?: string
           campus_lock?: boolean
@@ -390,6 +404,7 @@ export type Database = {
           target_preference: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           baseline_embedding?: string | null
           campus_hub?: string | null
@@ -437,6 +452,7 @@ export type Database = {
           response_text: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           answer_embedding?: string | null
           created_at?: string
@@ -474,6 +490,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           blocked_id: string
           blocker_id: string
@@ -494,6 +511,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -511,12 +529,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_get_stats: { Args: never; Returns: Json }
+      admin_get_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_log_action: {
         Args: { p_action: string; p_details: Json }
         Returns: undefined
       }
-      admin_run_drop_now: { Args: never; Returns: number }
+      admin_run_drop_now: { Args: Record<PropertyKey, never>; Returns: number }
       admin_set_campus_minimum: { Args: { p_min: number }; Returns: undefined }
       admin_set_engine_paused: {
         Args: { p_paused: boolean }
@@ -526,7 +544,10 @@ export type Database = {
         Args: { p_email: string; p_on: boolean }
         Returns: string
       }
-      auto_end_stale_threads: { Args: never; Returns: number }
+      auto_end_stale_threads: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       balance_fit: {
         Args: { balance: string; sim: number; target: number }
         Returns: number
@@ -534,7 +555,7 @@ export type Database = {
       campus_participant_count: { Args: { p_campus: string }; Returns: number }
       can_read_profile_photo: { Args: { p_name: string }; Returns: boolean }
       can_view_profile_photos: { Args: { p_owner: string }; Returns: boolean }
-      current_drop_date: { Args: never; Returns: string }
+      current_drop_date: { Args: Record<PropertyKey, never>; Returns: string }
       end_connection: {
         Args: { p_note: string; p_reason: string; p_thread: string }
         Returns: undefined
@@ -558,7 +579,7 @@ export type Database = {
         Returns: number
       }
       get_campus_status: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           campus: string
           participants: number
@@ -567,7 +588,7 @@ export type Database = {
         }[]
       }
       get_current_prompt: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           category: string
           drop_date: string
@@ -576,9 +597,10 @@ export type Database = {
         }[]
       }
       get_drop_state: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           answered_today: boolean
+          entered_last_drop: boolean
           had_match_last_drop: boolean
           in_active_chat: boolean
         }[]
@@ -594,7 +616,7 @@ export type Database = {
         }[]
       }
       get_my_matches: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           balance: string
           campus_hub: string
@@ -633,7 +655,7 @@ export type Database = {
       }
       log_recalibration: { Args: { p_reason: string }; Returns: undefined }
       mark_thread_read: { Args: { p_thread: string }; Returns: undefined }
-      require_admin: { Args: never; Returns: undefined }
+      require_admin: { Args: Record<PropertyKey, never>; Returns: undefined }
       respond_to_match: {
         Args: { p_action: string; p_match: string }
         Returns: string

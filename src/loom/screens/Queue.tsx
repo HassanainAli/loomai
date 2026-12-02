@@ -1,9 +1,26 @@
 import { useEffect, useState } from "react";
-import { MATCHES, Match, MatchRow, rowToMatch, DropState, emptyQueueMessage, CampusStatus, campusProgressLabel } from "../types";
+import { MATCHES, Match, MatchRow, rowToMatch, DropState, emptyQueueMessage, CampusStatus, campusProgressLabel, INVITE_URL, inviteText } from "../types";
 import { Nebula } from "../Nebula";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { isOpenMatch } from "../matchDecisions";
+
+function InviteButton({ campus }: { campus?: string | null }) {
+  const [copied, setCopied] = useState(false);
+  const share = async () => {
+    const text = inviteText(campus);
+    try {
+      if (navigator.share) { await navigator.share({ text, url: INVITE_URL }); return; }
+      await navigator.clipboard.writeText(`${text} ${INVITE_URL}`);
+      setCopied(true);
+    } catch { /* share sheet dismissed */ }
+  };
+  return (
+    <button type="button" onClick={share} className="mt-3 w-full text-sm font-bold text-primary py-2">
+      {copied ? "Link copied" : "Invite a classmate"}
+    </button>
+  );
+}
 
 export function Queue({
   onOpen,
@@ -77,6 +94,7 @@ export function Queue({
             />
           </div>
           <p className="text-xs text-muted-foreground mt-4">8 PM drops start automatically once your campus unlocks.</p>
+          <InviteButton campus={campus.campus} />
         </div>
       )}
       {!error && matches?.length === 0 && (finished || !(campus && !campus.unlocked)) && (
@@ -94,6 +112,7 @@ export function Queue({
               Go to today's prompt
             </Button>
           )}
+          {!dropState?.in_active_chat && <InviteButton campus={campus?.campus} />}
         </div>
       )}
 

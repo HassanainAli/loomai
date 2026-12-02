@@ -54,11 +54,14 @@ export interface DropState {
   answered_today: boolean;
   had_match_last_drop: boolean;
   in_active_chat: boolean;
+  entered_last_drop?: boolean;
 }
 // Picks the empty match-list message.
 export function emptyQueueMessage(s: DropState | null): string {
   if (s?.in_active_chat) return "You're in Focus Mode, so you're out of new drops for now.";
   if (s?.answered_today) return "You're in tonight's drop. Check back at 8 PM.";
+  if (s?.entered_last_drop && !s.had_match_last_drop)
+    return "No strong match last drop, so we sent no one. Answer today's prompt to enter tonight's.";
   if (s && !s.had_match_last_drop) return "No match this time. Answer today's prompt to try again tonight.";
   return "Answer today's prompt before 8 PM to enter tonight's drop.";
 }
@@ -243,4 +246,10 @@ export type CampusStatus = { campus: string | null; participants: number; thresh
 export function campusProgressLabel(s: CampusStatus): string {
   const name = s.campus ?? "your campus";
   return `Unlocking ${name}: ${Math.min(s.participants, s.threshold)} / ${s.threshold} students verified for the first drop.`;
+}
+
+export const INVITE_URL = "https://tryloom.cc";
+/** Invite copy for a student's own campus. */
+export function inviteText(campus?: string | null): string {
+  return campus ? `I'm on loom. at ${campus}. Join so the 8pm drop has more people.` : "I'm on loom. Join so the 8pm drop has more people.";
 }
