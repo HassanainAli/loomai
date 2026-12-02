@@ -27,7 +27,7 @@ import { notifyMutualGreenlight } from "@/lib/match-notify.functions";
 import { decideGuestMatch } from "@/loom/matchDecisions";
 import { DemoDirector } from "@/loom/demo/DemoDirector"; // GUEST MODE: presenter demo
 import { DEMO_TRIGGER_EVENT } from "@/loom/Wordmark";
-import quadSocial from "@/assets/quad-social.jpg.asset.json";
+import quadSocial from "@/assets/loom-quad-share.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -48,7 +48,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:image", content: new URL(quadSocial.url, "https://tryloom.cc").href },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "The UW Quad at dusk with cherry blossoms" },
+      { property: "og:image:alt", content: "loom. centered over the UW Quad's cherry blossoms at dusk" },
     ],
   }),
   component: Index,
