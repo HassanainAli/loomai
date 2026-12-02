@@ -1,4 +1,6 @@
 # Sprint 5
+- [ ] SCRUM-46: Add a tunable semantic cutoff, accurate empty-drop states and campus sharing; leave cadence for SCRUM-56.
+- [ ] SCRUM-46: Verify cutoff boundaries without running a live drop, and check signed-in queue readback plus phone/desktop sharing.
 - [x] Guest-only skip/sample data; drop-state landing; Pacific countdown auto-opens queue.
 - [x] Exit + recalibrate feedback steers nightly scoring.
 - [x] Loom+ "Why you matched" locked breakdown.
