@@ -1,5 +1,5 @@
 // Confirmation copy for God Mode actions: what happens + what it costs.
-export type AdminActionKey = "seed" | "drop" | "wipe" | "pause" | "resume" | "campusMin" | "loomPlus";
+export type AdminActionKey = "drop" | "pause" | "resume" | "campusMin" | "loomPlus";
 
 export type AdminActionInfo = {
   title: string;
@@ -11,27 +11,12 @@ export type AdminActionInfo = {
 };
 
 export const ADMIN_ACTIONS: Record<AdminActionKey, AdminActionInfo> = {
-  seed: {
-    title: "Seed 2 test accounts?",
-    action: "Creates or refreshes loomtest-1@uw.edu and loomtest-2@uw.edu with full onboarding data and answers.",
-    cost: "4 embeddings via AI gateway (~120 tokens · < 0.001 credits).",
-    externalCalls: 4,
-    confirm: "Confirm & seed",
-  },
   drop: {
     title: "Trigger matching drop now?",
     action: "Matches eligible students for today's drop across unlocked campuses. Creates live match records.",
     cost: "Database-only math. 0 external API calls · 0 credits ($0.00).",
     externalCalls: 0,
     confirm: "Execute drop",
-  },
-  wipe: {
-    title: "Purge all test data?",
-    action: "Permanently removes all loomtest-* accounts, prompt answers, vectors, and test matches. Can't be undone.",
-    cost: "Database-only cleanup. 0 external API calls · 0 credits ($0.00).",
-    externalCalls: 0,
-    confirm: "Wipe all test data",
-    destructive: true,
   },
   pause: {
     title: "Pause nightly drops?",
@@ -63,3 +48,7 @@ export const ADMIN_ACTIONS: Record<AdminActionKey, AdminActionInfo> = {
     confirm: "Confirm",
   },
 };
+
+export function validCampusMinimum(n: unknown): n is number {
+  return typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= 500;
+}

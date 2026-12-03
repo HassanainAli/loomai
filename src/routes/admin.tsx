@@ -1,10 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { seedTesters, wipeTesters } from "@/lib/admin-testers.functions";
-import { validCampusMinimum } from "@/loom/dev/testers";
-import { ADMIN_ACTIONS, type AdminActionKey } from "@/loom/dev/adminActions";
+import { ADMIN_ACTIONS, validCampusMinimum, type AdminActionKey } from "@/loom/admin/adminActions";
 import { Wordmark } from "@/loom/Wordmark";
 
 export const Route = createFileRoute("/admin")({
@@ -51,8 +48,6 @@ function AdminPage() {
   const [busy, setBusy] = useState(false);
   const [minInput, setMinInput] = useState("");
   const [plusEmail, setPlusEmail] = useState("");
-  const seed = useServerFn(seedTesters);
-  const wipe = useServerFn(wipeTesters);
 
   const load = useCallback(async () => {
     const { data, error } = await (supabase as any).rpc("admin_get_stats");
@@ -151,20 +146,6 @@ function AdminPage() {
             <div><p className="text-2xl text-[#FF2BD6]">{stats.answered_today}</p><p className="text-xs text-zinc-400">Answered today</p></div>
             <div><p className="text-2xl text-cyan-300">{stats.active_threads}</p><p className="text-xs text-zinc-400">Active chats</p></div>
             <div><p className="text-2xl text-[#FACC15]">{stats.test_accounts}</p><p className="text-xs text-zinc-400">Test accounts</p></div>
-          </div>
-        </section>
-
-        <section className={card}>
-          <h2 className="text-sm text-zinc-400 mb-2">Test students</h2>
-          <div className="flex gap-3">
-            <button disabled={busy} className={`${btn} border-cyan-400 text-cyan-300`}
-              onClick={() => act("Seed", async () => { const r = await seed(); return `Ready: ${r.accounts.map((a) => a.email).join(", ")} · password ${r.password}`; }, "seed")}>
-              Seed 2 testers
-            </button>
-            <button disabled={busy} className={`${btn} border-red-500 text-red-300`}
-              onClick={() => act("Wipe", async () => `Removed ${(await wipe()).removed} test accounts.`, "wipe")}>
-              Wipe test data
-            </button>
           </div>
         </section>
 

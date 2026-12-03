@@ -16,7 +16,7 @@
 - Loom+ access is the `loom_plus_members` table (admin-write only), read through `get_match_diagnostics`; never a user-editable profile column.
 - Demo shortcuts (skip to drop, sample data) render only in guest mode; signed-in landing is chosen by `landingScreen` in `src/loom/flow.ts`.
 
-- God Mode (`/admin`): every admin action is a security-definer RPC starting with `require_admin()` and writing `admin_actions`; drops run through `run_drop` (pause switch + `match_drop_runs` log). Test-account seed/wipe lives only in `src/lib/admin-testers.functions.ts` + `src/loom/dev/` and touches only `is_test_account` rows with `loomtest-N@uw.edu` emails, so it can be deleted before launch.
+- God Mode (`/admin`): every admin action is a security-definer RPC starting with `require_admin()` and writing `admin_actions`; drops run through `run_drop` (pause switch + `match_drop_runs` log). Test-account seeding was removed before launch, so the shipped app has no path that creates synthetic accounts; admin confirmation copy lives in `src/loom/admin/`.
 
 - The `loom.` wordmark is rendered only via `src/loom/Wordmark.tsx`; font families come from `--font-sans`/`--font-mono` tokens in styles.css (no inline fontFamily) so branding stays consistent.
 - App emails use the managed email service through the server-only template helper, not application queues or generic browser send endpoints, because this project's sending and delivery tracking are platform-managed.
