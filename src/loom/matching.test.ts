@@ -49,9 +49,18 @@ describe("campus threshold", () => {
   });
 });
 
-import { inviteText } from "./types";
+import { inviteText, emptyQueueHeadline } from "./types";
 describe("quality floor messaging", () => {
-  it("entered but unmatched explains no filler was sent", () =>
-    expect(emptyQueueMessage({ answered_today: false, had_match_last_drop: false, in_active_chat: false, entered_last_drop: true })).toMatch(/No strong match/));
+  it("entered but unmatched says quality over random pairing", () =>
+    expect(emptyQueueMessage({ answered_today: false, had_match_last_drop: false, in_active_chat: false, entered_last_drop: true }))
+      .toBe("Quality over random pairing, always. If the vibe isn't there, we don't send them. Answer today's prompt for tonight's drop."));
+  it("unmatched after entering gets the honest headline", () =>
+    expect(emptyQueueHeadline({ answered_today: false, had_match_last_drop: false, in_active_chat: false, entered_last_drop: true }))
+      .toBe("Nothing that felt right tonight."));
+  it("other empty states keep the neutral headline", () => {
+    expect(emptyQueueHeadline({ answered_today: true, had_match_last_drop: false, in_active_chat: false })).toBe("No matches yet.");
+    expect(emptyQueueHeadline({ answered_today: false, had_match_last_drop: false, in_active_chat: true })).toBe("No matches yet.");
+    expect(emptyQueueHeadline(null)).toBe("No matches yet.");
+  });
   it("invite names the student's campus", () => expect(inviteText("UW Bothell")).toContain("UW Bothell"));
 });

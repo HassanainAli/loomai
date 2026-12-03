@@ -61,9 +61,17 @@ export function emptyQueueMessage(s: DropState | null): string {
   if (s?.in_active_chat) return "You're in Focus Mode, so you're out of new drops for now.";
   if (s?.answered_today) return "You're in tonight's drop. Check back at 8 PM.";
   if (s?.entered_last_drop && !s.had_match_last_drop)
-    return "No strong match last drop, so we sent no one. Answer today's prompt to enter tonight's.";
+    return "Quality over random pairing, always. If the vibe isn't there, we don't send them. Answer today's prompt for tonight's drop.";
   if (s && !s.had_match_last_drop) return "No match this time. Answer today's prompt to try again tonight.";
   return "Answer today's prompt before 8 PM to enter tonight's drop.";
+}
+
+// Headline for the empty match list. Only the unmatched-after-entering state
+// gets its own framing; every other empty state keeps the neutral one.
+export function emptyQueueHeadline(s: DropState | null): string {
+  if (s?.entered_last_drop && !s.had_match_last_drop && !s.in_active_chat && !s.answered_today)
+    return "Nothing that felt right tonight.";
+  return "No matches yet.";
 }
 
 export const MAX_MESSAGE_LENGTH = 1000;

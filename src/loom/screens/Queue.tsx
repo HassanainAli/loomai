@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { MATCHES, Match, MatchRow, rowToMatch, DropState, emptyQueueMessage, CampusStatus, campusProgressLabel, INVITE_URL, inviteText } from "../types";
+import { MATCHES, Match, MatchRow, rowToMatch, DropState, emptyQueueMessage, emptyQueueHeadline, CampusStatus, campusProgressLabel, INVITE_URL, inviteText } from "../types";
 import { Nebula } from "../Nebula";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -99,7 +99,7 @@ export function Queue({
       )}
       {!error && matches?.length === 0 && (finished || !(campus && !campus.unlocked)) && (
         <div className="bg-card border-2 border-border rounded-3xl p-6 text-center">
-          <h3 className="text-xl font-black tracking-tight mb-2">{finished ? "That's tonight's drop" : "No matches yet."}</h3>
+          <h3 className="text-xl font-black tracking-tight mb-2">{finished ? "That's tonight's drop" : emptyQueueHeadline(dropState)}</h3>
           <p className="text-sm text-muted-foreground mb-5">
             {finished ? "No open introductions left. Answer the next daily prompt to join the next 8pm drop." : emptyQueueMessage(dropState)}
           </p>
