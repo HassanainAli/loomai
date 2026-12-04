@@ -58,3 +58,10 @@
 
 # SCRUM-55: Presenter autoplay demo
 - [x] Triple-tap the yellow period or open `?autoplay=1` to run Alex's scripted journey with a visible cursor, typing, controls and a longer Maya chat.
+
+
+# SCRUM-53: Terms and Privacy revision
+- [x] Revise both legal pages using competitor topics as a checklist, not copied policy promises.
+- [x] Describe actual matching, display-only fields, private photos, retained chats, AI processing, and hosting analytics.
+- [x] Verify public page navigation, unique metadata, and mobile/desktop reading layouts at 390x844 and 1280x1800; 23 related regression tests pass.
+- [ ] Finalize operator identification and legal sign-off before publishing. Blocked: operator legal name and attorney review.

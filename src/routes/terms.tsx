@@ -5,9 +5,9 @@ export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
       { title: "Terms of Service | loom." },
-      { name: "description", content: "Loom's terms: 18+ verified students, university non-affiliation, code of conduct, safety, arbitration and liability." },
+      { name: "description", content: "The rules for using Loom: eligibility, match decisions, photos, chat, safety, account deletion, and dispute resolution." },
       { property: "og:title", content: "Terms of Service | loom." },
-      { property: "og:description", content: "The rules for using Loom, the independent closed-loop campus matching network." },
+      { property: "og:description", content: "The rules for using Loom: eligibility, match decisions, photos, chat, safety, account deletion, and dispute resolution." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -18,105 +18,83 @@ export const Route = createFileRoute("/terms")({
 function Terms() {
   return (
     <LegalLayout title="Terms of Service">
-      <p className="text-foreground font-semibold uppercase text-sm leading-7">
-        Please read these terms carefully. Section 11 contains a binding individual arbitration agreement and class action waiver that affect your legal rights.
-      </p>
+      <p className="text-foreground">Please read these Terms carefully. Section 12 contains binding individual arbitration and a class action waiver, with a 30-day opt-out option.</p>
 
-      <LegalSection title="1. Acceptance of terms">
-        <p>By creating an account, accessing, or using Loom (the "Service," "we," "us," or "our"), you agree to these Terms of Service and our Privacy Policy. If you do not agree, do not use the Service.</p>
+      <LegalSection title="1. Acceptance and scope">
+        <p>By creating an account or using Loom, you agree to these Terms of Service. Our Privacy Policy explains how we handle personal information. If you do not agree to these Terms, do not use the Service. References to "Loom," "we," "us," and "our" mean the independent service and its operators.</p>
       </LegalSection>
 
-      <LegalSection title="2. Independent service & university non-affiliation">
-        <p className="text-foreground">Loom is an independent student-built service. Loom is not affiliated with, sponsored by, endorsed by, licensed by, or operated by the University of Washington, its Board of Regents, or any other college, university, or academic institution.</p>
-        <p>References to campus names or ".edu" domains are purely descriptive and used only to identify the campus community you belong to. Your university is not responsible for any part of Loom, including its matching, communications, or any offline interaction.</p>
+      <LegalSection title="2. Independent service and university non-affiliation">
+        <p>Loom is an independent student-built service. It is not affiliated with, sponsored by, endorsed by, licensed by, or operated by the University of Washington, its Board of Regents, or any other college, university, or academic institution.</p>
+        <p>Campus names and .edu domains identify the community served. They do not imply university approval. Your university does not operate our matching or chats and is not responsible for interactions arranged through Loom.</p>
       </LegalSection>
 
-      <LegalSection title="3. Eligibility: 18+ verified students only">
-        <p>You must be at least 18 years old to register or use Loom. By creating an account, you represent and warrant that:</p>
-        <ul className="list-disc pl-6 space-y-2">
-          <li>you are at least 18 years old;</li>
-          <li>you have never been convicted of a felony, a sexual offense, or any crime involving violence or harassment;</li>
-          <li>you are not required to register as a sex offender with any government authority;</li>
-          <li>you hold a valid, active .edu email address issued to you personally;</li>
-          <li>you will maintain only one account and will not share or transfer it.</li>
-        </ul>
-        <p>Falsifying your age or student status is a material breach of these Terms and results in immediate termination and may be reported to authorities.</p>
+      <LegalSection title="3. Eligibility and accounts">
+        <p>You must be at least 18 years old, be a student at a supported institution, and use a valid university email address issued to you personally. By joining, you represent that your age and account information are accurate, that you are not required to register as a sex offender, and that you are not legally barred from using the Service.</p>
+        <p>Email verification confirms access to an email address. It does not independently verify identity, age, current enrollment, or personal conduct. Keep your credentials private, maintain only one account, and contact us if you suspect unauthorized access. Do not impersonate another person or falsify your eligibility.</p>
       </LegalSection>
 
-      <LegalSection title="4. How Loom works">
-        <ul className="list-disc pl-6 space-y-2">
-          <li><span className="text-foreground">The 8pm drop:</span> matches are generated by our algorithm and delivered nightly at 8:00 PM Pacific. Loom is not a public directory; browsing, searching, or scraping profiles is prohibited.</li>
-          <li><span className="text-foreground">Focus Mode:</span> a mutual green light opens a private 1:1 chat. While it is open, nightly drops pause for both people.</li>
-          <li><span className="text-foreground">Green lights are final:</span> they cannot be undone. You can end any connection at any time with "End Connection."</li>
-          <li><span className="text-foreground">Inactivity:</span> chats with no activity for 48 hours close automatically.</li>
-          <li><span className="text-foreground">Campus minimums:</span> drops only run once enough students on a campus have joined. We may pause, change, or discontinue drops at any time.</li>
-        </ul>
+      <LegalSection title="4. Matches and Focus Mode">
+        <p><span className="text-foreground">The 8pm drop.</span> Eligible users may receive up to two matches at 8:00 PM Pacific. Answering the current daily prompt is required to enter that drop. Campus participation, mutual eligibility, compatibility thresholds, and availability can result in one match or no matches. We do not guarantee a daily match, mutual interest, a date, or a relationship.</p>
+        <p><span className="text-foreground">Your choice.</span> You can view your offered profiles and return to the queue without passing. An explicit Pass applies to that match. You may send one final Green Light per drop; doing so closes your other pending matches for that drop. Ending a later connection does not restore that choice.</p>
+        <p><span className="text-foreground">Decision window.</span> Offered matches have a limited window, generally 24 hours. Unresolved matches expire at rollover. Check the timing shown in the app.</p>
+        <p><span className="text-foreground">Focus Mode.</span> Mutual Green Lights open a private 1:1 chat and pause upcoming drops for both participants. Either person may end the connection. Connections with no chat activity for 48 hours close automatically. Closing a connection ends access to the active chat; it is not a promise that stored messages are immediately erased.</p>
+        <p>We may change schedules, supported campuses, eligibility requirements, or features. Matching estimates are not a scientific assessment of your personality or a guarantee of compatibility.</p>
       </LegalSection>
 
-      <LegalSection title="5. Assumption of risk & no background checks">
-        <p className="text-foreground">Loom does not conduct criminal background checks, sex offender registry checks, or identity screening beyond email verification, and does not verify the statements users make.</p>
-        <p>You are solely responsible for your interactions with other users, online and offline, and you assume all risks of those interactions, including physical injury, emotional distress, and property loss.</p>
-        <p>Safety tips: meet in public, well-lit places; tell a friend where you are going; arrange your own transportation; never share financial information, your room number, or passwords.</p>
+      <LegalSection title="5. Safety and interactions">
+        <p>Loom does not conduct criminal background checks or sex offender registry checks, and does not verify the statements users make. A university email or match score is not a safety guarantee.</p>
+        <p>Use your judgment in online and offline interactions. Meet in a public place, tell someone you trust where you are going, arrange your own transportation, and do not share passwords, financial details, or your home or room number with someone you do not trust. You remain responsible for your choices and interactions, subject to rights that applicable law does not allow you to waive.</p>
+        <p>Loom is not an emergency service or a university Title IX reporting channel. Ending a connection or sending feedback does not automatically notify your school, campus police, or law enforcement. If you are in immediate danger, call 911 or local emergency services.</p>
       </LegalSection>
 
-      <LegalSection title="6. Emergencies, Title IX & reporting">
-        <p>Loom is not a university reporting channel, mandated reporter, or Title IX office. Ending a connection or contacting us does not notify your school, campus police, or law enforcement.</p>
-        <p className="text-foreground">If you are in danger or are the victim of a crime, call 911 or your campus police immediately.</p>
+      <LegalSection title="6. Conduct and reporting">
+        <p>Do not harass, stalk, threaten, discriminate against, impersonate, scam, or coerce anyone. Hate speech, sexual violence, trafficking, sexual exploitation, non-consensual intimate imagery, and sexual content involving anyone under 18 are prohibited. Do not upload sexually explicit profile photos or send unwanted sexual content.</p>
+        <p>Do not solicit money, spam, advertise, scrape profiles, create unauthorized accounts, or interfere with security or matching. Do not share another person's private photos, profile information, or messages to harass, shame, or expose them. This does not prevent preserving evidence or making a lawful safety report.</p>
+        <p>Report safety concerns or suspected underage accounts to {LEGAL_CONTACT}. Do not send illegal imagery by email. We may restrict access, investigate reports, or remove content or accounts. We comply with applicable reporting and preservation obligations, including obligations concerning apparent child sexual exploitation. We cannot guarantee that all harmful content or conduct will be detected.</p>
       </LegalSection>
 
-      <LegalSection title="7. Code of conduct (zero tolerance)">
-        <p>You agree not to:</p>
-        <ul className="list-disc pl-6 space-y-2">
-          <li>harass, bully, stalk, threaten, intimidate, defame, or demean anyone;</li>
-          <li>send sexually explicit content, non-consensual imagery, or depictions of violence;</li>
-          <li>post hate speech or content that discriminates based on race, ethnicity, religion, gender, sexual orientation, disability, or other protected status;</li>
-          <li>solicit money, advertise, spam, or promote other services;</li>
-          <li>scrape, crawl, or extract data, or use bots or automated scripts;</li>
-          <li>reverse engineer, probe, or interfere with the Service, its security, or its matching system;</li>
-          <li>impersonate anyone, create fake accounts, or use another person's .edu email;</li>
-          <li>record, screenshot, or share another user's messages or information without their consent to harass or expose them;</li>
-          <li>use the Service for any unlawful purpose.</li>
-        </ul>
-        <p>We may investigate, suspend, or permanently terminate any account at any time, for any reason, with or without notice.</p>
+      <LegalSection title="7. User content and photos">
+        <p>You retain ownership of your profile text, answers, photos, and messages. You grant Loom a non-exclusive, royalty-free, worldwide license to store, process, and display that content as needed to provide the Service, generate matching embeddings, and address safety, security, and legal obligations, consistent with our Privacy Policy.</p>
+        <p>Only upload photos you have the right to use and that accurately represent you. Do not upload another person's private images without permission or content that infringes someone's rights.</p>
+        <p>Profile photos are stored privately and made available to authorized matches, not a public profile directory. People who can view your content may still save or screenshot it; access controls cannot prevent that. The Privacy Policy explains photo processing, access, and deletion.</p>
+        <p>To the extent applicable, Loom is an interactive computer service under 47 U.S.C. section 230. Nothing in these Terms removes duties or liability that applicable law does not permit us to exclude.</p>
       </LegalSection>
 
-      <LegalSection title="8. User content">
-        <p>You own the content you submit (answers, profile text, messages). You grant Loom a non-exclusive, royalty-free, worldwide license to store, process, and display it solely to operate and improve the Service, including generating matching embeddings. You are responsible for your content and represent you have the right to share it.</p>
-        <p>Loom is an interactive computer service under 47 U.S.C. § 230 and is not the publisher or speaker of content provided by users.</p>
+      <LegalSection title="8. Account closure and deletion">
+        <p>You may stop using Loom, end a connection, or request account deletion at any time. Use the account deletion option in the app or email {LEGAL_CONTACT} from your account email. Ending a connection and deleting an account are different actions; uninstalling or closing the app does not delete your account.</p>
+        <p>We may suspend or terminate access for violations, safety concerns, fraud, or legal requirements. You may contact {LEGAL_CONTACT} if you believe a restriction was made in error. Data handling after closure is described in our Privacy Policy.</p>
       </LegalSection>
 
-      <LegalSection title="9. Disclaimer of warranties">
-        <p className="uppercase text-sm leading-7">The Service is provided "as is" and "as available," without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, title, and non-infringement. We do not guarantee that you will receive matches, that any match will be compatible, that algorithmic or AI-based scores are accurate, or that the Service will be uninterrupted, secure, or error-free.</p>
+      <LegalSection title="9. Intellectual property">
+        <p>Loom's branding, design, code, and matching system belong to their respective owners. You receive a personal, non-exclusive, non-transferable, revocable permission to use the Service for its intended, non-commercial purpose. No ownership of the Service is transferred to you.</p>
       </LegalSection>
 
-      <LegalSection title="10. Limitation of liability">
-        <p className="uppercase text-sm leading-7">To the maximum extent permitted by law, Loom and its creators, operators, and agents will not be liable for any indirect, incidental, special, consequential, exemplary, or punitive damages, or for loss of data, goodwill, or profits, or for any bodily injury, emotional distress, or harm arising from your use of the Service or your communications or meetings with other users. Our total liability for all claims will not exceed the greater of $50 USD or the amount you paid us in the 12 months before the claim.</p>
-        <p>Some jurisdictions do not allow certain limitations, so some of these may not apply to you.</p>
+      <LegalSection title="10. Disclaimer of warranties">
+        <p>To the maximum extent permitted by law, the Service is provided "as is" and "as available," without warranties of merchantability, fitness for a particular purpose, title, or non-infringement. We do not guarantee matches, accurate AI estimates, uninterrupted availability, or a completely secure or error-free service. Your statutory rights remain unaffected where these exclusions are not permitted.</p>
       </LegalSection>
 
-      <LegalSection title="11. Arbitration & class action waiver">
-        <p><span className="text-foreground">Informal resolution first.</span> Before filing a claim, you agree to contact us at {LEGAL_CONTACT} and try in good faith to resolve the dispute for at least 30 days.</p>
-        <p><span className="text-foreground">Binding arbitration.</span> Any unresolved dispute arising from these Terms or the Service will be resolved by binding individual arbitration administered by the American Arbitration Association under its Consumer Arbitration Rules. The Federal Arbitration Act governs this section. Either party may bring an individual claim in small claims court instead.</p>
-        <p className="text-foreground uppercase text-sm leading-7">You and Loom may bring claims only in an individual capacity, not as a plaintiff or class member in any class, consolidated, or representative proceeding.</p>
-        <p><span className="text-foreground">30-day opt-out.</span> You may opt out of arbitration by emailing {LEGAL_CONTACT} within 30 days of creating your account with your name, account email, and a statement that you opt out.</p>
-        <p><span className="text-foreground">Governing law.</span> These Terms are governed by the laws of the State of Washington, without regard to conflict-of-law rules. Any matter not subject to arbitration will be brought exclusively in the state or federal courts in King County, Washington.</p>
+      <LegalSection title="11. Limitation of liability">
+        <p>To the maximum extent permitted by law, Loom and its operators will not be liable for indirect, incidental, special, consequential, exemplary, or punitive damages, including lost profits, goodwill, or data, arising from the Service or interactions with other users. Our aggregate liability will not exceed the greater of $50 USD or the amount you paid us in the 12 months before the claim.</p>
+        <p>These limitations do not exclude liability or remedies that cannot lawfully be excluded or limited. Some jurisdictions do not allow these limitations, so they may not apply to you.</p>
       </LegalSection>
 
-      <LegalSection title="12. Indemnification">
-        <p>You agree to defend, indemnify, and hold harmless Loom and its creators, operators, and agents from any claims, losses, liabilities, and expenses (including attorneys' fees) arising from your use of the Service, your content, your violation of these Terms or anyone's rights, or your conduct toward other users online or offline.</p>
+      <LegalSection title="12. Dispute resolution and governing law">
+        <p><span className="text-foreground">Informal resolution.</span> Contact {LEGAL_CONTACT} with a description of your dispute so we can try in good faith to resolve it for 30 days. This does not prevent urgent relief or steps needed to preserve a claim within a legal deadline.</p>
+        <p><span className="text-foreground">Individual arbitration.</span> To the extent permitted by law, unresolved disputes arising from these Terms or the Service will be resolved by binding individual arbitration administered by the American Arbitration Association under its Consumer Arbitration Rules. The Federal Arbitration Act governs this agreement. Either party may bring an eligible individual claim in small claims court instead. Arbitration fees are governed by the applicable AAA rules and law.</p>
+        <p><span className="text-foreground">Class action waiver.</span> You and Loom agree to bring claims individually, not as a plaintiff or class member in a class or representative proceeding, to the extent permitted by law.</p>
+        <p><span className="text-foreground">30-day opt-out.</span> You may opt out of arbitration by emailing {LEGAL_CONTACT} within 30 days of creating your account with your name, account email, and a statement that you opt out. Opting out does not otherwise affect your use of Loom.</p>
+        <p><span className="text-foreground">Washington law.</span> These Terms are governed by Washington law, without regard to conflict-of-law rules, subject to applicable mandatory consumer protections. Matters not subject to arbitration will be brought in the state or federal courts in King County, Washington, unless applicable law requires another forum.</p>
       </LegalSection>
 
-      <LegalSection title="13. Intellectual property">
-        <p>Loom's name, wordmark, design, code, and matching system belong to Loom. You receive a personal, revocable, non-exclusive, non-transferable license to use the Service for non-commercial purposes.</p>
+      <LegalSection title="13. Indemnification">
+        <p>To the extent permitted by law, you agree to indemnify and hold harmless Loom and its operators from third-party claims and reasonable costs resulting from your unlawful content, infringement of another person's rights, or violation of these Terms. This does not require indemnification for Loom's own unlawful conduct.</p>
       </LegalSection>
 
-      <LegalSection title="14. Termination">
-        <p>You may stop using Loom and request account deletion at any time. We may suspend or terminate your access at any time. Sections 5, 6 and 8–15 survive termination.</p>
-      </LegalSection>
-
-      <LegalSection title="15. General">
-        <p>We may update these Terms; continued use after an update means you accept it, and we will flag material changes in the app. If any provision is unenforceable, the rest remains in effect. Our failure to enforce a provision is not a waiver. These Terms and the Privacy Policy are the entire agreement between you and Loom. You may not assign these Terms; we may.</p>
-        <p>Questions: {LEGAL_CONTACT}</p>
+      <LegalSection title="14. Changes and contact">
+        <p>We may update these Terms and will post the revised date on this page. Where required by law, we will provide additional notice or seek agreement to material changes. Continued use after an effective update constitutes acceptance to the extent permitted by law.</p>
+        <p>If a provision is unenforceable, the remaining provisions continue to apply to the extent permitted by law. A failure to enforce a provision is not a waiver. Provisions concerning accrued obligations, user content as needed for lawful retention, intellectual property, warranties, liability, disputes, and indemnification survive account closure as applicable.</p>
+        <p>Questions, safety reports, and legal notices: <a href={`mailto:${LEGAL_CONTACT}`} className="text-foreground underline underline-offset-4">{LEGAL_CONTACT}</a>.</p>
       </LegalSection>
     </LegalLayout>
   );

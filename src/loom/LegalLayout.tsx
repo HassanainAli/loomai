@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Wordmark } from "./Wordmark";
 
-/** Monitored inboxes on the primary domain. */
+/** Contact addresses configured for the primary domain. */
 export const LEGAL_CONTACT = "legal@tryloom.cc";
 export const SUPPORT_CONTACT = "support@tryloom.cc";
-export const LEGAL_EFFECTIVE = "Effective October 2026";
+export const LEGAL_EFFECTIVE = "Updated December 4, 2026";
 
 function LegalNav() {
   return (
