@@ -332,6 +332,14 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
       // Arrow keys step only once the demo has started.
       if (e.key === "ArrowLeft") { e.preventDefault(); if (state.current.started) { state.current.back = true; setRipples([]); } }
       if (e.key === "ArrowRight") { e.preventDefault(); if (state.current.started) { state.current.skip = true; setSkipping(true); setRipples([]); } }
+      // Up speeds playback up one notch, Down slows it one notch.
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+        const at = DEMO_SPEEDS.findIndex((v) => v === state.current.speed);
+        const next = DEMO_SPEEDS[Math.min(DEMO_SPEEDS.length - 1, Math.max(0, at + (e.key === "ArrowUp" ? 1 : -1)))];
+        if (next) { state.current.speed = next; setSpeed(next); }
+        return;
+      }
       const picked = DEMO_SPEEDS[Number(e.key) - 1];
       if (picked) { e.preventDefault(); setSpeed(picked); }
     };
@@ -357,7 +365,7 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
           <span key={p.id} className="demo-ripple absolute h-12 w-12 rounded-full border-2 border-[#FF2BD6]" style={{ left: p.x - 24, top: p.y - 24 }} />
         ))}
       </div>
-      {/* Keyboard only: Space starts and pauses, arrows step, 1/2/3 set speed, Escape exits.
+      {/* Keyboard only: Space starts and pauses, left/right step, up/down or 1/2/3 set speed, Escape exits.
           On a touch screen with no keyboard, tapping this label starts and pauses. */}
       <div
         role="status"
