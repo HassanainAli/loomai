@@ -6,7 +6,7 @@ export type GuestScreen = Screen | "publicProfile" | "editProfile";
 export const GUEST_JOURNEY: { id: GuestScreen; label: string }[] = [
   { id: "auth", label: "Sign in" },
   { id: "onboard1", label: "Step 1: Intentions" },
-  { id: "onboard2", label: "Step 2: Seed the AI" },
+  { id: "onboard2", label: "Step 2: Beyond the Bio" },
   { id: "onboard3", label: "Step 3: Energy match" },
   { id: "specSheet", label: "Step 4: Spec sheet" },
   { id: "dailyGate", label: "Daily prompt" },

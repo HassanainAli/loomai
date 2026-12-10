@@ -129,7 +129,7 @@ export const CURRENT_USER_SPEC: UserSpec = {
 };
 
 // GUEST MODE: UW sample matches, never used for signed-in matching.
-export const GUEST_PROMPT = "What is a completely harmless hill you are fully prepared to die on?";
+export const GUEST_PROMPT = "What’s your ideal low-key campus hangout?";
 
 export const ELI_SAMPLE: Match = {
     id: "m2",
@@ -144,7 +144,7 @@ export const ELI_SAMPLE: Match = {
     whyMatched: "",
     promptText: GUEST_PROMPT,
     dailyAnswer:
-      "Suzzallo's reading room is top-tier, but typing on a mechanical keyboard there should be a misdemeanor.",
+      "Coffee, then reading together in Suzzallo's reading room. We can compare books when we take a break.",
     conflictAnswer:
       "Direct conversation, same day if possible. I'd rather have one uncomfortable hour than a week of weirdness.",
     sundayAnswer:

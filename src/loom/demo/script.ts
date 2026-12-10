@@ -17,7 +17,7 @@ export const DEMO_SCRIPT = {
   major: "Computer Science",
   typedHobby: "Photography",
   pickedHobbies: ["Coffee", "Thrifting"],
-  dailyAnswer: "Odegaard at 9am is a social event, not a study spot. Real work happens on the fourth floor of Suzzallo.",
+  dailyAnswer: "Coffee and a quiet hangout on the fourth floor of Suzzallo. A little studying, a lot of talking between breaks.",
   chat: [
     { from: "me", text: "Hey Maya! Your rainy walk and hot chocolate answer sold me." },
     { from: "them", text: "Okay, I have to know. Fourth floor of Suzzallo or the reading room?" },

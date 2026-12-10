@@ -164,7 +164,7 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
         await tap(await find(button(d.intention)));
         await tap(await find(button("Next")));
       } },
-      { name: "Step 2: Seed the AI", screen: "onboard2", run: async () => {
+      { name: "Step 2: Beyond the Bio", screen: "onboard2", run: async () => {
         const boxes = await find(field('textarea[placeholder="Type your honest answer…"]')).then(() => all('textarea[placeholder="Type your honest answer…"]'));
         for (const [i, text] of d.seeds.entries()) {
           const box = boxes[i];

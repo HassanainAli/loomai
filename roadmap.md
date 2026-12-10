@@ -70,3 +70,8 @@
 - [x] Describe actual matching, display-only fields, private photos, retained chats, AI processing, and hosting analytics.
 - [x] Verify public page navigation, unique metadata, and mobile/desktop reading layouts at 390x844 and 1280x1800; 23 related regression tests pass.
 - [ ] Finalize operator identification and legal sign-off before publishing. Blocked: operator legal name and attorney review.
+
+# Onboarding title and campus prompt
+- [x] Rename Step 2 to Beyond the Bio and align guest/demo labels.
+- [x] Replace the repeated daily question in the guest fixture and live catalog, preserving saved answers.
+- [x] Verify onboarding and guest Daily Prompt at 1280x1800 and 390x844, plus live question selection. Signed-in submission not tested.
