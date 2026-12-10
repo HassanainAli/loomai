@@ -180,7 +180,7 @@ export function Profile({
           {/* View Alignment Spec CTA */}
           {!preview && <Button variant="outline"
             onClick={handleViewAlignment}
-            className="alignment-trigger w-full h-auto mt-2 rounded-2xl border-2 border-alignment-gold bg-alignment-glass/40 px-5 py-4 text-alignment-gold font-bold text-sm uppercase hover:bg-alignment-glass/40 hover:text-alignment-gold"
+            className="alignment-trigger w-full h-auto mt-2 rounded-2xl border border-alignment-gold bg-alignment-glass/40 px-5 py-4 text-alignment-gold font-bold text-sm uppercase hover:bg-alignment-glass/40 hover:text-alignment-gold"
           >
             <Sparkles className="w-4 h-4" />
             View Alignment Spec
