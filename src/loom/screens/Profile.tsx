@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X, Check, ArrowLeft, Sparkles, Loader2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Match, CURRENT_USER_SPEC, UserSpec } from "../types";
@@ -6,6 +6,7 @@ import { generateAlignmentSpec } from "@/lib/alignment.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useProfilePhotos } from "../useProfilePhotos";
+import { profileEndVisible } from "../profileReading";
 
 export function Profile({
   match,
@@ -42,6 +43,25 @@ export function Profile({
   const [spec, setSpec] = useState<string | null>(null);
   const [diag, setDiag] = useState<{ unlocked: boolean; daily_sim: number | null; base_sim: number | null; style_fit: number | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const [readMatch, setReadMatch] = useState<string | null>(null);
+
+  useEffect(() => {
+    const root = scrollRef.current;
+    const end = endRef.current;
+    setReadMatch(null);
+    if (!root || !end || preview) return;
+    root.scrollTop = 0;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting && entry.rootBounds && profileEndVisible(entry.boundingClientRect, entry.rootBounds)) {
+        setReadMatch(match.id);
+        observer.disconnect();
+      }
+    }, { root, threshold: 1 });
+    observer.observe(end);
+    return () => observer.disconnect();
+  }, [match.id, preview]);
 
   const handleViewAlignment = async () => {
     setOpen(true);
@@ -82,7 +102,7 @@ export function Profile({
 
   return (
     <div className="flex flex-col h-full">
-      <div className={`flex-1 overflow-y-auto ${preview ? (isGuest ? "pb-16" : "pb-8") : "pb-32"}`}>
+      <div ref={scrollRef} data-testid="profile-scroll" className={`flex-1 min-h-0 overflow-y-auto ${preview ? (isGuest ? "pb-16" : "pb-8") : "pb-32"}`}>
         <div className="p-6 space-y-6">
           <div>
             <div className="flex items-center gap-2 mb-4">
@@ -165,6 +185,7 @@ export function Profile({
             <Sparkles className="w-4 h-4" />
             View Alignment Spec
           </Button>}
+          {!preview && <div ref={endRef} className="h-px" aria-hidden="true" />}
         </div>
       </div>
 
@@ -180,19 +201,19 @@ export function Profile({
           </p>
         </div>
       )}
-      {!hideActions && !preview && (
-        <div className={`absolute bottom-0 left-0 right-0 bg-background border-t border-border p-5 flex gap-4 ${isGuest ? "pb-14" : ""}`}>
+      {!hideActions && !preview && readMatch === match.id && (
+        <div className={`profile-decisions absolute left-5 right-5 flex gap-3 ${isGuest ? "bottom-14" : "bottom-5"}`}>
           <Button variant="ghost" disabled={deciding} aria-label="Pass" title="Pass"
             onClick={onPass}
-            className="h-auto flex-1 bg-zinc-900 border-2 border-rose-900 text-rose-500 rounded-2xl py-4 flex items-center justify-center hover:bg-zinc-800 hover:text-rose-500 hover:border-rose-700 focus-visible:ring-rose-500 transition-colors"
+            className="profile-decision profile-decision-pass h-auto flex-1 rounded-full py-4 flex items-center justify-center active:scale-[0.98]"
           >
-            <X className="w-7 h-7" strokeWidth={2.5} />
+            <X className="w-5 h-5" strokeWidth={2} />
           </Button>
           <Button variant="ghost" disabled={deciding} aria-busy={deciding}
             onClick={onGreenLight}
-            className="h-auto flex-[2] bg-emerald-400 text-black rounded-2xl py-4 flex items-center justify-center font-bold gap-2 hover:bg-emerald-300 hover:text-black focus-visible:ring-emerald-400 active:scale-[0.98] transition-[color,background-color,transform]"
+            className="profile-decision profile-decision-green h-auto flex-[2] rounded-full py-4 flex items-center justify-center font-semibold gap-2 active:scale-[0.98]"
           >
-            <Check className="w-7 h-7" strokeWidth={3} />
+            <Check className="w-5 h-5" strokeWidth={2} />
             <span className="text-sm">{deciding ? "Saving…" : "Green Light"}</span>
           </Button>
         </div>

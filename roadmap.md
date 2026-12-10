@@ -1,3 +1,7 @@
+# Profile decision pills
+- [x] Use restrained green/red glass capsule actions in the shared profile and reveal only after its end is visible.
+- [x] Verify scroll reveal, per-profile reset, hover colors and presenter demo into Focus chat at 1280x1800 and 390x844; 14 targeted regression tests pass. Browser checks use guest screens, not authenticated accounts or physical phones.
+
 # Sprint 5
 - [x] SCRUM-46: Add a tunable semantic cutoff, accurate empty-drop states and campus sharing; leave cadence for SCRUM-56.
 - [ ] SCRUM-46: Verify cutoff with a staged test drop and signed-in queue; blocked: test-account creation fails, and live drop would affect real students.

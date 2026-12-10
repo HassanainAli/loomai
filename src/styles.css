@@ -68,6 +68,11 @@
 }
 
 :root {
+  --decision-surface: oklch(0.19 0.008 260 / 92%);
+  --decision-green: oklch(0.74 0.085 164);
+  --decision-green-active: oklch(0.83 0.14 164);
+  --decision-pass: oklch(0.72 0.075 15);
+  --decision-pass-active: oklch(0.79 0.12 15);
   --alignment-gold: oklch(0.852 0.199 91.936);
   --alignment-glass: oklch(0 0 0);
   --alignment-magenta: oklch(0.65 0.29 328);
@@ -381,6 +386,29 @@ body.demo-on [data-app-shell] { padding-top: calc(max(0.75rem, env(safe-area-ins
 }
 
 /* Original Neon Noir Alignment Spec treatment. */
+.profile-decision {
+  background: var(--decision-surface);
+  border: 1px solid color-mix(in oklch, currentColor 28%, transparent);
+  backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 5%);
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.profile-decision-green { color: var(--decision-green); }
+.profile-decision-pass { color: var(--decision-pass); }
+.profile-decision-green:is(:hover, :focus-visible, :active) {
+  color: var(--decision-green-active);
+  background: color-mix(in oklch, var(--decision-green) 14%, var(--decision-surface));
+  border-color: color-mix(in oklch, var(--decision-green-active) 65%, transparent);
+}
+.profile-decision-pass:is(:hover, :focus-visible, :active) {
+  color: var(--decision-pass-active);
+  background: color-mix(in oklch, var(--decision-pass) 10%, var(--decision-surface));
+  border-color: color-mix(in oklch, var(--decision-pass-active) 55%, transparent);
+}
+.profile-decision:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.profile-decisions { animation: profile-decisions-in 160ms ease-out both; }
+@keyframes profile-decisions-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .profile-decisions { animation: none; } .profile-decision { transition: none; } }
 .alignment-trigger { box-shadow: var(--alignment-trigger-shadow); transition: box-shadow 160ms ease; }
 .alignment-trigger:hover { box-shadow: var(--alignment-trigger-hover-shadow); }
 .alignment-dialog { box-shadow: var(--alignment-dialog-shadow); }
