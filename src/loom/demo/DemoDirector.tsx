@@ -33,6 +33,8 @@ function emitChat(detail: DemoChatDetail) {
 export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => void; onSeek: (screen: DemoScreen) => void; onExit: () => void }) {
   const [cursor, setCursor] = useState({ x: -40, y: -40 });
   const [typing, setTyping] = useState(false);
+  // True while an arrow key is fast-forwarding a step: no cursor travel and no click rings.
+  const [skipping, setSkipping] = useState(false);
   const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
   const [step, setStep] = useState("Press Space to start");
   // The demo waits on its first screen until the presenter presses Space.
@@ -95,9 +97,9 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
         const b = box.getBoundingClientRect();
         const r = el.getBoundingClientRect();
         const top = box.scrollTop + (r.top - b.top) - (box.clientHeight - r.height) / 2;
-        box.scrollTo({ top: Math.max(0, top), behavior: reduced.current ? "auto" : "smooth" });
+        box.scrollTo({ top: Math.max(0, top), behavior: reduced.current || s.skip ? "auto" : "smooth" });
       } else {
-        el.scrollIntoView({ block: "center", behavior: reduced.current ? "auto" : "smooth" });
+        el.scrollIntoView({ block: "center", behavior: reduced.current || s.skip ? "auto" : "smooth" });
       }
       await wait(reduced.current ? 100 : 550);
       const r = el.getBoundingClientRect();
@@ -109,9 +111,12 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
     const tap = async (el: HTMLElement, press = true) => {
       await moveTo(el);
       const { x, y } = cursorRef.current;
-      const id = Date.now() + Math.random();
-      setRipples((list) => [...list, { id, x, y }]);
-      setTimeout(() => setRipples((list) => list.filter((p) => p.id !== id)), 650);
+      // A fast-forwarded step still presses its controls, just without a ring per press.
+      if (!s.skip) {
+        const id = Date.now() + Math.random();
+        setRipples((list) => [...list, { id, x, y }]);
+        setTimeout(() => setRipples((list) => list.filter((p) => p.id !== id)), 650);
+      }
       await wait(140);
       if (press) el.click();
       await wait(450);
@@ -266,8 +271,10 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
             setStep(current.name);
             await current.run();
             s.skip = false;
+            setSkipping(false);
           }
           s.skip = false;
+          setSkipping(false);
           setStep("Demo complete");
           setDone(true);
           setCursor({ x: -40, y: -40 });
@@ -285,6 +292,8 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
         i = previousStep(i, steps.map((step) => step.anchor !== false));
         s.back = false;
         s.skip = false;
+        setSkipping(false);
+        setRipples([]);
         setDone(false);
         setTyping(false);
         emitChat({ type: "typing", on: false });
@@ -321,8 +330,8 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
         return;
       }
       // Arrow keys step only once the demo has started.
-      if (e.key === "ArrowLeft") { e.preventDefault(); if (state.current.started) state.current.back = true; }
-      if (e.key === "ArrowRight") { e.preventDefault(); if (state.current.started) state.current.skip = true; }
+      if (e.key === "ArrowLeft") { e.preventDefault(); if (state.current.started) { state.current.back = true; setRipples([]); } }
+      if (e.key === "ArrowRight") { e.preventDefault(); if (state.current.started) { state.current.skip = true; setSkipping(true); setRipples([]); } }
       const picked = DEMO_SPEEDS[Number(e.key) - 1];
       if (picked) { e.preventDefault(); setSpeed(picked); }
     };
@@ -342,9 +351,9 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
         <div
           className="absolute left-0 top-0 h-6 w-6 rounded-full border-2 border-white bg-[#FF2BD6]/70 shadow-[0_0_18px_4px_rgba(255,43,214,0.65)]"
           data-demo-cursor
-          style={{ opacity: typing ? 0 : 1, transform: `translate(${cursor.x}px, ${cursor.y}px) translate(-50%, -50%)`, transition: reduced.current ? "opacity 150ms" : "transform 600ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease" }}
+          style={{ opacity: typing || skipping ? 0 : 1, transform: `translate(${cursor.x}px, ${cursor.y}px) translate(-50%, -50%)`, transition: reduced.current ? "opacity 150ms" : "transform 600ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease" }}
         />
-        {ripples.map((p) => (
+        {!skipping && ripples.map((p) => (
           <span key={p.id} className="demo-ripple absolute h-12 w-12 rounded-full border-2 border-[#FF2BD6]" style={{ left: p.x - 24, top: p.y - 24 }} />
         ))}
       </div>
