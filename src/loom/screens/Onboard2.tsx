@@ -19,8 +19,8 @@ export function Onboard2({
   const allFilled = answers.every((a) => a.trim().length > 10);
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex-1 min-h-0 overflow-y-auto p-8 pt-12 pb-4">
+    <div className="relative flex flex-col h-full">
+      <div className="flex-1 min-h-0 overflow-y-auto p-8 pt-12 pb-32">
       <button
         onClick={onBack}
         className="-ml-2 mb-4 p-2 w-9 text-foreground/70 hover:text-foreground transition-colors"
@@ -59,13 +59,16 @@ export function Onboard2({
       </div>
       </div>
 
-      <div className="shrink-0 px-8 pt-3 pb-8 border-t border-border bg-background/80 backdrop-blur-sm">
-        <PrimaryButton
-          onClick={() => onNext(SEED_PROMPTS.map((q, i) => ({ q, a: answers[i].trim() })))}
-          disabled={!allFilled}
-        >
-          Next
-        </PrimaryButton>
+      {/* Floats over the answers with no bar behind it; the solid backing keeps the dimmed state readable. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 px-8 pb-8">
+        <div className="pointer-events-auto rounded-2xl bg-background shadow-[0_8px_28px_rgb(0_0_0/0.55)]">
+          <PrimaryButton
+            onClick={() => onNext(SEED_PROMPTS.map((q, i) => ({ q, a: answers[i].trim() })))}
+            disabled={!allFilled}
+          >
+            Next
+          </PrimaryButton>
+        </div>
       </div>
     </div>
   );

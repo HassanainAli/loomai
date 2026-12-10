@@ -5,6 +5,7 @@ import { Profile } from "./Profile";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useAutoGrow } from "../useAutoGrow";
+import { useProfilePhotos } from "../useProfilePhotos";
 import { DEMO_CHAT_EVENT, type DemoChatDetail } from "../demo/DemoDirector";
 
 interface Msg {
@@ -54,6 +55,11 @@ export function Focus({
   const draftRef = useRef<HTMLTextAreaElement>(null);
   useAutoGrow(draftRef, draft);
   const [themTyping, setThemTyping] = useState(false);
+  // Same photo source as the profile: sample portraits for guests, private signed photos for real matches.
+  const photos = useProfilePhotos(isGuest ? undefined : match.photoOwnerId, isGuest ? match.photos : undefined);
+  const avatar = photos.urls[0];
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  useEffect(() => setAvatarFailed(false), [avatar]);
 
   // GUEST MODE: the presenter demo scripts the other side of the chat.
   useEffect(() => {
@@ -202,8 +208,18 @@ export function Focus({
               onClick={() => setShowProfile(true)}
               aria-label={`View ${match.name}'s profile`}
               title={`View ${match.name}'s profile`}
-              className="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-secondary to-muted-foreground p-0"
-            />
+              className="w-10 h-10 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-secondary to-muted-foreground p-0"
+            >
+              {avatar && !avatarFailed && (
+                <img
+                  src={avatar}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  onError={() => setAvatarFailed(true)}
+                  className="h-full w-full scale-[1.6] object-cover object-[50%_18%] origin-[50%_22%]"
+                />
+              )}
+            </Button>
             <h2 className="font-black text-base leading-tight">{match.name}</h2>
           </div>
           {ended ? (
