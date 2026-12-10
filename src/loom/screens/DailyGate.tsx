@@ -5,31 +5,21 @@ import { UserSpec } from "../types";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { embedDailyAnswer } from "@/lib/matching.functions";
+import { loadCurrentPrompt, type CurrentPrompt } from "../current-prompt";
 
-// Fallback shown only if the daily prompt can't be loaded.
-const FALLBACK_PROMPT = "What is a completely harmless hill you are fully prepared to die on?";
-
-type CurrentPrompt = { id: number | null; text: string; dropDate: string | null };
-
-function useCurrentPrompt() {
+function useCurrentPrompt(isGuest: boolean) {
   const [prompt, setPrompt] = useState<CurrentPrompt>({ id: null, text: "", dropDate: null });
   useEffect(() => {
     let cancelled = false;
-    (supabase as any)
-      .rpc("get_current_prompt")
-      .then(({ data, error }: { data: any[] | null; error: unknown }) => {
+    loadCurrentPrompt(isGuest, () => (supabase as any).rpc("get_current_prompt"))
+      .then((currentPrompt) => {
         if (cancelled) return;
-        const row = !error && Array.isArray(data) ? data[0] : null;
-        setPrompt(
-          row
-            ? { id: row.id, text: row.prompt_text, dropDate: row.drop_date }
-            : { id: null, text: FALLBACK_PROMPT, dropDate: null },
-        );
+        setPrompt(currentPrompt);
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isGuest]);
   return prompt;
 }
 
@@ -91,7 +81,7 @@ export function DailyGate({
     };
   }, [focused]);
   const recalibrate = passStreak >= 6;
-  const currentPrompt = useCurrentPrompt();
+  const currentPrompt = useCurrentPrompt(isGuest);
   const todaysPrompt = currentPrompt.text;
   const firstName = (
     displayName?.trim() || userSpec.name?.trim() || "there"

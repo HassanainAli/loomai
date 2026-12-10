@@ -61,6 +61,7 @@
 - [ ] Verify authenticated decisions, concurrent tabs and mutual chat with real accounts. Blocked: temporary test-account creation fails with an internal gateway error.
 
 # SCRUM-55: Presenter autoplay demo
+- [x] Keep guest prompts aligned with scripted answers without fetching live rotation. Verified desktop and phone-sized demo screens, two regression tests, and Dec 10 live prompt selection. No real signed-in submission tested.
 - [x] Triple-tap the yellow period or open `?autoplay=1` to run Alex's scripted journey with a visible cursor, typing, controls and a longer Maya chat.
 
 
