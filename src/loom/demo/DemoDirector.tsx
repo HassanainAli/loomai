@@ -1,9 +1,9 @@
 // Presenter-only autoplay demo (SCRUM-55). Drives the real guest-mode screens with a
 // visible cursor and human-paced typing. Delete with src/loom/guest/ before launch.
 import { useEffect, useRef, useState } from "react";
-import { FastForward, Pause, Play, RotateCcw, X } from "lucide-react";
+import { FastForward, Pause, Play, Rewind, RotateCcw, X } from "lucide-react";
 import alexPortraitAsset from "@/assets/alex-portrait.webp.asset.json";
-import { DEMO_MATCH_NAME, DEMO_SCRIPT, DEMO_SPEEDS, replyDelay, typingDelay, type DemoSpeed } from "./script";
+import { DEMO_MATCH_NAME, DEMO_SCRIPT, DEMO_SPEEDS, previousStep, replyDelay, typingDelay, type DemoSpeed } from "./script";
 
 export const DEMO_CHAT_EVENT = "loom-demo:chat";
 /** Guest-only: hands the photo editor Alex's portrait directly (browsers block scripted file pickers). */
@@ -11,6 +11,11 @@ export const DEMO_PHOTO_EVENT = "loom-demo:photo";
 export type DemoChatDetail = { type: "reset" } | { type: "typing"; on: boolean } | { type: "message"; text: string };
 
 class Aborted extends Error {}
+/** Thrown out of the running step when the presenter asks for the previous one. */
+class StepBack extends Error {}
+
+/** The app screen each demo step starts on; the app rewinds to it when stepping back. */
+export type DemoScreen = "onboard1" | "onboard2" | "onboard3" | "specSheet" | "dailyGate" | "anticipation" | "queue" | "profile" | "focus";
 
 const visible = (el: Element) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
 const label = (el: Element) => (el.getAttribute("aria-label") ?? el.textContent ?? "").replace(/\s+/g, " ").trim();
@@ -26,7 +31,7 @@ function emitChat(detail: DemoChatDetail) {
   window.dispatchEvent(new CustomEvent<DemoChatDetail>(DEMO_CHAT_EVENT, { detail }));
 }
 
-export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => void; onRestart: () => void; onExit: () => void }) {
+export function DemoDirector({ onMutual, onSeek, onRestart, onExit }: { onMutual: () => void; onSeek: (screen: DemoScreen) => void; onRestart: () => void; onExit: () => void }) {
   const [cursor, setCursor] = useState({ x: -40, y: -40 });
   const [typing, setTyping] = useState(false);
   const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
@@ -34,11 +39,13 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
   const [paused, setPaused] = useState(false);
   const [speed, setSpeed] = useState<DemoSpeed>(1);
   const [done, setDone] = useState(false);
-  const state = useRef({ paused: false, speed: 1 as number, skip: false });
+  const state = useRef({ paused: false, speed: 1 as number, skip: false, back: false });
   const cursorRef = useRef(cursor);
   const reduced = useRef(false);
   const mutualRef = useRef(onMutual);
   mutualRef.current = onMutual;
+  const seekRef = useRef(onSeek);
+  seekRef.current = onSeek;
 
   useEffect(() => { state.current.paused = paused; }, [paused]);
   useEffect(() => { state.current.speed = speed; }, [speed]);
@@ -51,6 +58,7 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
       let left = ms / s.speed;
       while (left > 0 || s.paused) {
         if (!alive) throw new Aborted();
+        if (s.back) throw new StepBack();
         if (s.skip) return;
         await new Promise((r) => setTimeout(r, 40));
         if (!s.paused) left -= 40;
@@ -62,6 +70,7 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
       const end = Date.now() + ms;
       for (;;) {
         if (!alive) throw new Aborted();
+        if (s.back) throw new StepBack();
         const el = pick();
         if (el && visible(el)) return el as HTMLElement;
         if (Date.now() > end) throw new Error("Demo could not find the next control");
@@ -125,12 +134,6 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
       setNativeValue(el, value);
       await wait(400);
     };
-    const section = async (name: string, run: () => Promise<void>) => {
-      s.skip = false;
-      setStep(name);
-      await run();
-      s.skip = false;
-    };
     // Human-paced read-through: linger on the top of the profile, then ease down in short
     // scrolls with reading pauses, like a thumb working down the page.
     const glide = async (anchor: HTMLElement, steps: number) => {
@@ -154,25 +157,25 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
       }
     };
 
-    const run = async () => {
-      const d = DEMO_SCRIPT;
-      await section("Step 1: Intentions", async () => {
+    const d = DEMO_SCRIPT;
+    const steps: { name: string; screen: DemoScreen; anchor?: false; run: () => Promise<void> }[] = [
+      { name: "Step 1: Intentions", screen: "onboard1", run: async () => {
         await tap(await find(button(d.intention)));
         await tap(await find(button("Next")));
-      });
-      await section("Step 2: Seed the AI", async () => {
+      } },
+      { name: "Step 2: Seed the AI", screen: "onboard2", run: async () => {
         const boxes = await find(field('textarea[placeholder="Type your honest answer…"]')).then(() => all('textarea[placeholder="Type your honest answer…"]'));
         for (const [i, text] of d.seeds.entries()) {
           const box = boxes[i];
           if (box) await type(box as HTMLTextAreaElement, text);
         }
         await tap(await find(button("Next")));
-      });
-      await section("Step 3: Energy match", async () => {
+      } },
+      { name: "Step 3: Energy match", screen: "onboard3", run: async () => {
         await tap(await find(button(d.balance, false)));
         await tap(await find(button("Next")));
-      });
-      await section("Step 4: Spec sheet", async () => {
+      } },
+      { name: "Step 4: Spec sheet", screen: "specSheet", run: async () => {
         await tap(await find(() => all('[role="radiogroup"][aria-label="Gender"] button').find((b) => label(b) === d.gender)));
         await tap(await find(() => all('[role="radiogroup"][aria-label="Interested In"] button').find((b) => label(b) === d.seeking)));
         const selects = await find(field("select")).then(() => all("select") as HTMLSelectElement[]);
@@ -194,23 +197,23 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
         await find(() => all('img[alt="Photo 1"]')[0]);
         await wait(900);
         await tap(await find(button("Complete Profile")));
-      });
-      await section("Daily prompt", async () => {
+      } },
+      { name: "Daily prompt", screen: "dailyGate", run: async () => {
         const box = (await find(field('textarea[placeholder="Your matches will see this."]'))) as HTMLTextAreaElement;
         await wait(1600);
         await type(box, d.dailyAnswer);
         await tap(await find(button("Submit")));
-      });
-      await section("8pm drop", async () => {
+      } },
+      { name: "8pm drop", screen: "anticipation", run: async () => {
         await find(button("Skip to drop (demo)", false));
         await wait(2200);
         await tap(await find(button("Skip to drop (demo)", false)));
-      });
-      await section("Match queue", async () => {
+      } },
+      { name: "Match queue", screen: "queue", run: async () => {
         await wait(1200);
         await tap(await find(() => all("button").find((b) => label(b) === "View Full Profile" && b.parentElement?.textContent?.includes(DEMO_MATCH_NAME))));
-      });
-      await section("Tonight's match", async () => {
+      } },
+      { name: "Tonight's match", screen: "profile", run: async () => {
         const cta = await find(button("View Alignment Spec"));
         await glide(cta, 5);
         await tap(await find(button("View Alignment Spec")));
@@ -218,12 +221,12 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
         await tap(await find(() => all('[aria-label="Alignment Spec"] button[aria-label="Close"]')[0]));
         await tap(await find(button("Green Light", false)));
         await tap(await find(button("Got it")));
-      });
-      await section(`${DEMO_MATCH_NAME} green lit you back`, async () => {
+      } },
+      { name: `${DEMO_MATCH_NAME} green lit you back`, screen: "queue", anchor: false, run: async () => {
         await wait(1500);
         mutualRef.current();
-      });
-      await section("Focus chat", async () => {
+      } },
+      { name: "Focus chat", screen: "focus", run: async () => {
         const input = (await find(field('textarea[placeholder="Message…"]'))) as HTMLTextAreaElement;
         emitChat({ type: "reset" });
         await wait(800);
@@ -239,17 +242,57 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
             await wait(700);
           }
         }
-      });
-      setStep("Demo complete");
-      setDone(true);
-      setCursor({ x: -40, y: -40 });
+      } },
+    ];
+
+    // Waits for the presenter to step back (after the last step, or after a step that got stuck).
+    const idle = async () => {
+      for (;;) {
+        if (!alive) throw new Aborted();
+        if (s.back) throw new StepBack();
+        await new Promise((r) => setTimeout(r, 60));
+      }
     };
-    run().catch((e) => {
-      if (e instanceof Aborted) return;
-      console.error("[demo]", e);
-      setStep("Demo stopped");
-      setDone(true);
-    });
+    const run = async () => {
+      let i = 0;
+      for (;;) {
+        try {
+          for (; i < steps.length; i++) {
+            const current = steps[i];
+            if (!current) break;
+            setStep(current.name);
+            await current.run();
+            s.skip = false;
+          }
+          s.skip = false;
+          setStep("Demo complete");
+          setDone(true);
+          setCursor({ x: -40, y: -40 });
+          await idle();
+        } catch (e) {
+          if (e instanceof Aborted) return;
+          if (!(e instanceof StepBack)) {
+            console.error("[demo]", e);
+            setStep("Demo stopped");
+            setDone(true);
+            try { await idle(); } catch (inner) { if (!(inner instanceof StepBack)) return; }
+          }
+        }
+        // Step back: rewind the app to the start of the previous step and play on from there.
+        i = previousStep(i, steps.map((step) => step.anchor !== false));
+        s.back = false;
+        s.skip = false;
+        setDone(false);
+        setTyping(false);
+        emitChat({ type: "typing", on: false });
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        const target = steps[i];
+        if (target) { setStep(target.name); seekRef.current(target.screen); }
+        // Let the app swap screens before the step looks for its controls.
+        await new Promise((r) => setTimeout(r, 250));
+      }
+    };
+    void run();
     return () => { alive = false; };
   }, []);
 
@@ -267,6 +310,8 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
         e.preventDefault();
         setPaused((p) => !p);
       }
+      if (e.key === "ArrowLeft") { e.preventDefault(); state.current.back = true; }
+      if (e.key === "ArrowRight") { e.preventDefault(); state.current.skip = true; }
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
@@ -291,15 +336,18 @@ export function DemoDirector({ onMutual, onRestart, onExit }: { onMutual: () => 
         ))}
       </div>
       <div role="toolbar" aria-label="Demo controls" className="fixed left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-[310] flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/10 bg-black/80 py-1 pl-4 pr-1 text-xs text-foreground shadow-lg backdrop-blur">
-        <span role="status" className="mr-2 max-w-[11rem] truncate font-mono text-[11px] text-foreground/80">{step}</span>
+        <span role="status" className="mr-1 max-w-[6.5rem] truncate sm:mr-2 sm:max-w-[11rem] font-mono text-[11px] text-foreground/80">{step}</span>
+        <button type="button" className={ctl} aria-label="Previous step" onClick={() => { state.current.back = true; }}>
+          <Rewind size={14} />
+        </button>
         <button type="button" className={ctl} aria-label={paused ? "Resume demo" : "Pause demo"} disabled={done} onClick={() => setPaused((p) => !p)}>
           {paused ? <Play size={14} /> : <Pause size={14} />}
         </button>
-        <button type="button" className={`${ctl} w-auto px-2 font-mono text-[11px]`} aria-label="Change demo speed" onClick={() => setSpeed((v) => DEMO_SPEEDS[(DEMO_SPEEDS.indexOf(v) + 1) % DEMO_SPEEDS.length] ?? 1)}>
-          {speed}x
-        </button>
         <button type="button" className={ctl} aria-label="Skip step" disabled={done} onClick={() => { state.current.skip = true; }}>
           <FastForward size={14} />
+        </button>
+        <button type="button" className={`${ctl} w-auto px-2 font-mono text-[11px]`} aria-label="Change demo speed" onClick={() => setSpeed((v) => DEMO_SPEEDS[(DEMO_SPEEDS.indexOf(v) + 1) % DEMO_SPEEDS.length] ?? 1)}>
+          {speed}x
         </button>
         <button type="button" className={ctl} aria-label="Restart demo" onClick={onRestart}>
           <RotateCcw size={14} />

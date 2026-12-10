@@ -1,6 +1,6 @@
 import { GreenLightSent } from "@/loom/GreenLightSent";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Shell } from "@/loom/Shell";
 import { DesktopLanding } from "@/loom/DesktopLanding";
@@ -25,7 +25,8 @@ import { landingScreen, showMobileCover } from "@/loom/flow";
 import { MobileCover } from "@/loom/MobileCover";
 import { notifyMutualGreenlight } from "@/lib/match-notify.functions";
 import { decideGuestMatch } from "@/loom/matchDecisions";
-import { DemoDirector } from "@/loom/demo/DemoDirector"; // GUEST MODE: presenter demo
+import { DemoDirector, type DemoScreen } from "@/loom/demo/DemoDirector"; // GUEST MODE: presenter demo
+import { DEMO_MATCH_NAME } from "@/loom/demo/script";
 import { DEMO_TRIGGER_EVENT } from "@/loom/Wordmark";
 import quadSocial from "@/assets/loom-quad-share.jpg.asset.json";
 
@@ -275,6 +276,29 @@ function Index() {
     setScreen("onboard1");
     setDemoRun((n) => (n ?? 0) + 1);
   };
+  // Presenter stepped back: rewind guest state to how it looks when that step begins,
+  // and remount the screens so half-typed fields start clean.
+  const [demoSeekCount, setDemoSeekCount] = useState(0);
+  const demoSeek = (target: DemoScreen) => {
+    setGlSent(null);
+    setAccountView(null);
+    setProfileNotice(null);
+    if (target === "onboard1" || target === "onboard2" || target === "onboard3" || target === "specSheet") {
+      resetGuestPhotos();
+      setUserSpec(CURRENT_USER_SPEC);
+    }
+    const sample = MATCHES.find((match) => match.name === DEMO_MATCH_NAME) ?? MATCHES[0] ?? null;
+    if (target === "focus" && sample) {
+      const mutual = { ...sample, status: "mutual" as const };
+      setGuestMatches(MATCHES.map((match) => (match.id === sample.id ? mutual : match)));
+      setActiveMatch(mutual);
+    } else {
+      setGuestMatches(MATCHES);
+      setActiveMatch(target === "profile" ? sample : null);
+    }
+    setScreen(target);
+    setDemoSeekCount((n) => n + 1);
+  };
   const startDemoRef = useRef(startDemo);
   startDemoRef.current = startDemo;
   useEffect(() => {
@@ -287,7 +311,7 @@ function Index() {
   }, [sessionReady]);
 
   const app = (
-    <>
+    <Fragment key={demoSeekCount}>
       {guest && demoRun === null && (
         <ReviewerBar screen={accountView === "preview" ? "publicProfile" : accountView === "edit" ? "editProfile" : screen} onJump={guestJump} onExit={exitGuest} />
       )}
@@ -408,13 +432,13 @@ function Index() {
           }}
         />
       )}
-    </>
+    </Fragment>
   );
 
   return (
     <>
       {demoRun !== null && (
-        <DemoDirector key={demoRun} onMutual={() => guestJump("focus")} onRestart={startDemo} onExit={() => { setDemoRun(null); exitGuest(); }} />
+        <DemoDirector key={demoRun} onMutual={() => guestJump("focus")} onSeek={demoSeek} onRestart={startDemo} onExit={() => { setDemoRun(null); exitGuest(); }} />
       )}
       {/* Mobile (<lg): full-screen app shell only */}
       <div className="lg:hidden">

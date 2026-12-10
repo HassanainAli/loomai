@@ -57,3 +57,14 @@ export function isTripleTap(times: number[], windowMs = 1200): boolean {
   const third = times[times.length - 3] ?? 0;
   return last - third <= windowMs;
 }
+
+/**
+ * Which step the "previous step" control lands on. `anchors[i]` is false for a step that is
+ * only a transition (no screen of its own). `current` equals anchors.length once the demo is done.
+ */
+export function previousStep(current: number, anchors: boolean[]): number {
+  if (current >= anchors.length) return Math.max(anchors.length - 1, 0);
+  let i = current - 1;
+  while (i > 0 && anchors[i] === false) i--;
+  return Math.max(i, 0);
+}
