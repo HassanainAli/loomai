@@ -1,7 +1,6 @@
 // Presenter-only autoplay demo (SCRUM-55). Drives the real guest-mode screens with a
 // visible cursor and human-paced typing. Delete with src/loom/guest/ before launch.
 import { useEffect, useRef, useState } from "react";
-import { FastForward, Pause, Play, Rewind, RotateCcw, X } from "lucide-react";
 import alexPortraitAsset from "@/assets/alex-portrait.webp.asset.json";
 import { DEMO_MATCH_NAME, DEMO_SCRIPT, DEMO_SPEEDS, previousStep, replyDelay, typingDelay, type DemoSpeed } from "./script";
 
@@ -31,15 +30,17 @@ function emitChat(detail: DemoChatDetail) {
   window.dispatchEvent(new CustomEvent<DemoChatDetail>(DEMO_CHAT_EVENT, { detail }));
 }
 
-export function DemoDirector({ onMutual, onSeek, onRestart, onExit }: { onMutual: () => void; onSeek: (screen: DemoScreen) => void; onRestart: () => void; onExit: () => void }) {
+export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => void; onSeek: (screen: DemoScreen) => void; onExit: () => void }) {
   const [cursor, setCursor] = useState({ x: -40, y: -40 });
   const [typing, setTyping] = useState(false);
   const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
-  const [step, setStep] = useState("Starting demo");
-  const [paused, setPaused] = useState(false);
+  const [step, setStep] = useState("Press Space to start");
+  // The demo waits on its first screen until the presenter presses Space.
+  const [started, setStarted] = useState(false);
+  const [paused, setPaused] = useState(true);
   const [speed, setSpeed] = useState<DemoSpeed>(1);
   const [done, setDone] = useState(false);
-  const state = useRef({ paused: false, speed: 1 as number, skip: false, back: false });
+  const state = useRef({ paused: true, started: false, speed: 1 as number, skip: false, back: false });
   const cursorRef = useRef(cursor);
   const reduced = useRef(false);
   const mutualRef = useRef(onMutual);
@@ -257,6 +258,8 @@ export function DemoDirector({ onMutual, onSeek, onRestart, onExit }: { onMutual
       let i = 0;
       for (;;) {
         try {
+          // Holds here until the first Space press.
+          await wait(0);
           for (; i < steps.length; i++) {
             const current = steps[i];
             if (!current) break;
@@ -296,6 +299,12 @@ export function DemoDirector({ onMutual, onSeek, onRestart, onExit }: { onMutual
     return () => { alive = false; };
   }, []);
 
+  const toggle = () => {
+    state.current.started = true;
+    setStarted(true);
+    setPaused((p) => !p);
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -308,10 +317,14 @@ export function DemoDirector({ onMutual, onSeek, onRestart, onExit }: { onMutual
       // The demo owns the keyboard while it runs, including while Alex "types" in a focused field.
       if (e.key === " " || e.code === "Space") {
         e.preventDefault();
-        setPaused((p) => !p);
+        if (!e.repeat) toggle();
+        return;
       }
-      if (e.key === "ArrowLeft") { e.preventDefault(); state.current.back = true; }
-      if (e.key === "ArrowRight") { e.preventDefault(); state.current.skip = true; }
+      // Arrow keys step only once the demo has started.
+      if (e.key === "ArrowLeft") { e.preventDefault(); if (state.current.started) state.current.back = true; }
+      if (e.key === "ArrowRight") { e.preventDefault(); if (state.current.started) state.current.skip = true; }
+      const picked = DEMO_SPEEDS[Number(e.key) - 1];
+      if (picked) { e.preventDefault(); setSpeed(picked); }
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
@@ -322,7 +335,7 @@ export function DemoDirector({ onMutual, onSeek, onRestart, onExit }: { onMutual
     return () => document.body.classList.remove("demo-on");
   }, []);
 
-  const ctl = "flex h-8 w-8 items-center justify-center rounded-full text-foreground/80 hover:bg-white/10 hover:text-foreground disabled:opacity-30";
+  const status = !started ? "Press Space to start" : done ? step : `${step}${speed === 1 ? "" : ` · ${speed}x`}${paused ? " · Paused" : ""}`;
   return (
     <>
       <div aria-hidden className="pointer-events-none fixed inset-0 z-[300]">
@@ -335,26 +348,15 @@ export function DemoDirector({ onMutual, onSeek, onRestart, onExit }: { onMutual
           <span key={p.id} className="demo-ripple absolute h-12 w-12 rounded-full border-2 border-[#FF2BD6]" style={{ left: p.x - 24, top: p.y - 24 }} />
         ))}
       </div>
-      <div role="toolbar" aria-label="Demo controls" className="fixed left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-[310] flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/10 bg-black/80 py-1 pl-4 pr-1 text-xs text-foreground shadow-lg backdrop-blur">
-        <span role="status" className="mr-1 max-w-[6.5rem] truncate sm:mr-2 sm:max-w-[11rem] font-mono text-[11px] text-foreground/80">{step}</span>
-        <button type="button" className={ctl} aria-label="Previous step" onClick={() => { state.current.back = true; }}>
-          <Rewind size={14} />
-        </button>
-        <button type="button" className={ctl} aria-label={paused ? "Resume demo" : "Pause demo"} disabled={done} onClick={() => setPaused((p) => !p)}>
-          {paused ? <Play size={14} /> : <Pause size={14} />}
-        </button>
-        <button type="button" className={ctl} aria-label="Skip step" disabled={done} onClick={() => { state.current.skip = true; }}>
-          <FastForward size={14} />
-        </button>
-        <button type="button" className={`${ctl} w-auto px-2 font-mono text-[11px]`} aria-label="Change demo speed" onClick={() => setSpeed((v) => DEMO_SPEEDS[(DEMO_SPEEDS.indexOf(v) + 1) % DEMO_SPEEDS.length] ?? 1)}>
-          {speed}x
-        </button>
-        <button type="button" className={ctl} aria-label="Restart demo" onClick={onRestart}>
-          <RotateCcw size={14} />
-        </button>
-        <button type="button" className={ctl} aria-label="Exit demo" onClick={onExit}>
-          <X size={14} />
-        </button>
+      {/* Keyboard only: Space starts and pauses, arrows step, 1/2/3 set speed, Escape exits.
+          On a touch screen with no keyboard, tapping this label starts and pauses. */}
+      <div
+        role="status"
+        aria-label="Demo status"
+        onPointerUp={(e) => { if (e.pointerType === "touch") toggle(); }}
+        className="fixed left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-[310] max-w-[calc(100vw-1.5rem)] -translate-x-1/2 whitespace-nowrap rounded-full border border-white/10 bg-black/80 px-4 py-2 font-mono text-[11px] text-foreground/80 shadow-lg backdrop-blur"
+      >
+        {status}
       </div>
     </>
   );

@@ -438,7 +438,7 @@ function Index() {
   return (
     <>
       {demoRun !== null && (
-        <DemoDirector key={demoRun} onMutual={() => guestJump("focus")} onSeek={demoSeek} onRestart={startDemo} onExit={() => { setDemoRun(null); exitGuest(); }} />
+        <DemoDirector key={demoRun} onMutual={() => guestJump("focus")} onSeek={demoSeek} onExit={() => { setDemoRun(null); exitGuest(); }} />
       )}
       {/* Mobile (<lg): full-screen app shell only */}
       <div className="lg:hidden">
