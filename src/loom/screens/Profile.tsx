@@ -184,13 +184,13 @@ export function Profile({
         <div className={`absolute bottom-0 left-0 right-0 bg-background border-t border-border p-5 flex gap-4 ${isGuest ? "pb-14" : ""}`}>
           <Button variant="ghost" disabled={deciding} aria-label="Pass" title="Pass"
             onClick={onPass}
-            className="h-auto flex-1 bg-zinc-900 border-2 border-rose-900 text-rose-500 rounded-2xl py-4 flex items-center justify-center hover:border-rose-700 transition-colors"
+            className="h-auto flex-1 bg-zinc-900 border-2 border-rose-900 text-rose-500 rounded-2xl py-4 flex items-center justify-center hover:bg-zinc-800 hover:text-rose-500 hover:border-rose-700 focus-visible:ring-rose-500 transition-colors"
           >
             <X className="w-7 h-7" strokeWidth={2.5} />
           </Button>
           <Button variant="ghost" disabled={deciding} aria-busy={deciding}
             onClick={onGreenLight}
-            className="h-auto flex-[2] bg-emerald-400 text-black rounded-2xl py-4 flex items-center justify-center font-bold gap-2 active:scale-[0.98] transition-transform"
+            className="h-auto flex-[2] bg-emerald-400 text-black rounded-2xl py-4 flex items-center justify-center font-bold gap-2 hover:bg-emerald-300 hover:text-black focus-visible:ring-emerald-400 active:scale-[0.98] transition-[color,background-color,transform]"
           >
             <Check className="w-7 h-7" strokeWidth={3} />
             <span className="text-sm">{deciding ? "Saving…" : "Green Light"}</span>
