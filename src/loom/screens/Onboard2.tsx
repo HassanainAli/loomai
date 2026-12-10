@@ -33,8 +33,7 @@ export function Onboard2({
       </p>
       <h2 className="text-3xl font-black tracking-[-0.015em] mb-2">Beyond the Bio.</h2>
       <p className="text-sm text-muted-foreground mb-8">
-        These answers train your match engine. Be honest, no one else sees them
-        until you match.
+        Your answers help us understand your personality, values, and lifestyle to find more compatible matches.
       </p>
 
       <div className="space-y-6 shrink-0">
