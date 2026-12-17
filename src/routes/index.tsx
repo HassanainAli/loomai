@@ -1,5 +1,5 @@
 import { GreenLightSent } from "@/loom/GreenLightSent";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Shell } from "@/loom/Shell";
@@ -27,6 +27,7 @@ import { notifyMutualGreenlight } from "@/lib/match-notify.functions";
 import { decideGuestMatch } from "@/loom/matchDecisions";
 import { DemoDirector, type DemoScreen } from "@/loom/demo/DemoDirector"; // GUEST MODE: presenter demo
 import { DEMO_MATCH_NAME } from "@/loom/demo/script";
+import { isEmbedSearch } from "@/loom/demo/embed";
 import { DEMO_TRIGGER_EVENT } from "@/loom/Wordmark";
 import quadSocial from "@/assets/loom-quad-share.jpg.asset.json";
 
@@ -56,6 +57,8 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  // Embedded demo (/?demo=1&embed=1): the guest walkthrough alone, for an approved outside page.
+  const embed = useRouterState({ select: (s) => isEmbedSearch(s.location.search as Record<string, unknown>) });
   const [screen, setScreen] = useState<Screen>("auth");
   const [sessionReady, setSessionReady] = useState(false);
   const [authMode, setAuthMode] = useState<"signin" | "signup" | null>(null);
@@ -194,6 +197,12 @@ function Index() {
     }
     loadForRef.current = loadFor;
 
+    // Embedded demo: fictional guest data only, so no account is ever looked up.
+    if (embed) {
+      setSessionReady(true);
+      return;
+    }
+
     supabase.auth.getSession().then(async ({ data }) => {
       const uid = data.session?.user?.id ?? null;
       if (cancelled) return;
@@ -224,7 +233,17 @@ function Index() {
       cancelled = true;
       sub.subscription.unsubscribe();
     };
-  }, []);
+  }, [embed]);
+
+  // Embedded demo is not a second homepage: keep it out of search results.
+  useEffect(() => {
+    if (!embed) return;
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex";
+    document.head.appendChild(meta);
+    return () => meta.remove();
+  }, [embed]);
 
   // GUEST MODE (temporary): jump between screens without signing in.
   const guestJump = (destination: GuestScreen) => {
@@ -434,6 +453,15 @@ function Index() {
       )}
     </Fragment>
   );
+
+  if (embed) {
+    return (
+      <>
+        {demoRun !== null && <DemoDirector key={demoRun} embed onMutual={() => guestJump("focus")} onSeek={demoSeek} onExit={() => {}} />}
+        <Shell bare>{demoRun !== null ? app : null}</Shell>
+      </>
+    );
+  }
 
   return (
     <>

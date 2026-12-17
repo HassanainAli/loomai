@@ -75,3 +75,10 @@
 - [x] Rename Step 2 to Beyond the Bio and align guest/demo labels.
 - [x] Replace the repeated daily question in the guest fixture and live catalog, preserving saved answers.
 - [x] Verify onboarding and guest Daily Prompt at 1280x1800 and 390x844, plus live question selection. Signed-in submission not tested.
+
+# Embedded demo for the portfolio
+- [x] Embed mode at `/?demo=1&embed=1`: demo only, starts paused, no landing page, label or guest controls; normal demo and homepage unchanged.
+- [x] Outside play, pause, restart, speed and step controls with ready/state/ended updates, limited to hassanainali.com and www.hassanainali.com.
+- [x] Verified inside a test page at 1280x800 and 390x780 (full run to the last chat message, no clipping, host page never scrolled). Not checked on a physical phone or from hassanainali.com itself.
+- [ ] Add the portfolio's Lovable preview address to the allowed list. Waiting on: the exact address.
+- [ ] Publish Loom so tryloom.cc serves embed mode. Waiting on: owner publishing.

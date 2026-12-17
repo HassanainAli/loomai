@@ -2,6 +2,7 @@
 // visible cursor and human-paced typing. Delete with src/loom/guest/ before launch.
 import { useEffect, useRef, useState } from "react";
 import alexPortraitAsset from "@/assets/alex-portrait.webp.asset.json";
+import { EMBED_SOURCE, isAllowedEmbedOrigin, parseEmbedCommand } from "./embed";
 import { DEMO_MATCH_NAME, DEMO_SCRIPT, DEMO_SPEEDS, previousStep, replyDelay, typingDelay, type DemoSpeed } from "./script";
 
 export const DEMO_CHAT_EVENT = "loom-demo:chat";
@@ -30,7 +31,14 @@ function emitChat(detail: DemoChatDetail) {
   window.dispatchEvent(new CustomEvent<DemoChatDetail>(DEMO_CHAT_EVENT, { detail }));
 }
 
-export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => void; onSeek: (screen: DemoScreen) => void; onExit: () => void }) {
+/** The page embedding the demo, when the browser reveals it. */
+function parentOrigin(): string | null {
+  const first = window.location.ancestorOrigins?.[0];
+  if (first) return first;
+  try { return document.referrer ? new URL(document.referrer).origin : null; } catch { return null; }
+}
+
+export function DemoDirector({ onMutual, onSeek, onExit, embed = false }: { onMutual: () => void; onSeek: (screen: DemoScreen) => void; onExit: () => void; embed?: boolean }) {
   const [cursor, setCursor] = useState({ x: -40, y: -40 });
   const [typing, setTyping] = useState(false);
   // True while an arrow key is fast-forwarding a step: no cursor travel and no click rings.
@@ -42,7 +50,8 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
   const [paused, setPaused] = useState(true);
   const [speed, setSpeed] = useState<DemoSpeed>(1);
   const [done, setDone] = useState(false);
-  const state = useRef({ paused: true, started: false, speed: 1 as number, skip: false, back: false });
+  const [progress, setProgress] = useState({ index: 0, total: 0 });
+  const state = useRef({ paused: true, started: false, speed: 1 as number, skip: false, back: false, restart: false });
   const cursorRef = useRef(cursor);
   const reduced = useRef(false);
   const mutualRef = useRef(onMutual);
@@ -98,7 +107,8 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
         const r = el.getBoundingClientRect();
         const top = box.scrollTop + (r.top - b.top) - (box.clientHeight - r.height) / 2;
         box.scrollTo({ top: Math.max(0, top), behavior: reduced.current || s.skip ? "auto" : "smooth" });
-      } else {
+      } else if (!embed) {
+        // Embedded: never scroll the page that hosts the iframe.
         el.scrollIntoView({ block: "center", behavior: reduced.current || s.skip ? "auto" : "smooth" });
       }
       await wait(reduced.current ? 100 : 550);
@@ -123,6 +133,8 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
     };
     const type = async (el: HTMLInputElement | HTMLTextAreaElement, text: string) => {
       await tap(el);
+      // Embedded: keep a phone's on-screen keyboard from opening over the scripted typing.
+      if (embed) el.setAttribute("inputmode", "none");
       el.focus({ preventScroll: true });
       setTyping(true);
       let value = "";
@@ -261,6 +273,7 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
     };
     const run = async () => {
       let i = 0;
+      setProgress({ index: 0, total: steps.length });
       for (;;) {
         try {
           // Holds here until the first Space press.
@@ -269,6 +282,7 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
             const current = steps[i];
             if (!current) break;
             setStep(current.name);
+            setProgress({ index: i, total: steps.length });
             await current.run();
             s.skip = false;
             setSkipping(false);
@@ -289,7 +303,8 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
           }
         }
         // Step back: rewind the app to the start of the previous step and play on from there.
-        i = previousStep(i, steps.map((step) => step.anchor !== false));
+        i = s.restart ? 0 : previousStep(i, steps.map((step) => step.anchor !== false));
+        s.restart = false;
         s.back = false;
         s.skip = false;
         setSkipping(false);
@@ -299,14 +314,14 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
         emitChat({ type: "typing", on: false });
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
         const target = steps[i];
-        if (target) { setStep(target.name); seekRef.current(target.screen); }
+        if (target) { setStep(target.name); setProgress({ index: i, total: steps.length }); seekRef.current(target.screen); }
         // Let the app swap screens before the step looks for its controls.
         await new Promise((r) => setTimeout(r, 250));
       }
     };
     void run();
     return () => { alive = false; };
-  }, []);
+  }, [embed]);
 
   const toggle = () => {
     state.current.started = true;
@@ -317,6 +332,8 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        // Embedded: there is no app to fall back to, so Escape does nothing.
+        if (embed) return;
         // End the whole demo in one step; stop the landing modal from also handling this key.
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -347,7 +364,64 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
     return () => window.removeEventListener("keydown", onKey, true);
   }, [onExit]);
 
+  // Embed mode: the approved host page drives playback with messages and gets state back.
+  const hostOrigin = useRef<string | null>(null);
+  const snapshot = useRef<Record<string, unknown>>({});
+  snapshot.current = {
+    status: !started ? "idle" : done ? (step === "Demo complete" ? "ended" : "error") : paused ? "paused" : "playing",
+    playing: started && !paused && !done,
+    speed,
+    step: started ? step : null,
+    index: progress.index,
+    total: progress.total,
+  };
+  const post = (type: "ready" | "state" | "ended") => {
+    if (!embed || window.parent === window || !hostOrigin.current) return;
+    window.parent.postMessage({ source: EMBED_SOURCE, type, speeds: DEMO_SPEEDS, ...snapshot.current }, hostOrigin.current);
+  };
+  const postRef = useRef(post);
+  postRef.current = post;
   useEffect(() => {
+    if (!embed) return;
+    const allowLocal = import.meta.env.DEV;
+    const origin = parentOrigin();
+    if (origin && isAllowedEmbedOrigin(origin, allowLocal)) hostOrigin.current = origin;
+    const restart = () => {
+      state.current.restart = true;
+      state.current.back = true;
+      state.current.started = true;
+      setRipples([]);
+      setStarted(true);
+      setPaused(false);
+    };
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== window.parent || !isAllowedEmbedOrigin(e.origin, allowLocal)) return;
+      const command = parseEmbedCommand(e.data);
+      if (!command) return;
+      hostOrigin.current = e.origin;
+      const s = state.current;
+      const finished = snapshot.current["status"] === "ended" || snapshot.current["status"] === "error";
+      if (command.type === "play") {
+        if (finished) restart();
+        else { s.started = true; setStarted(true); setPaused(false); }
+      } else if (command.type === "pause") setPaused(true);
+      else if (command.type === "restart") restart();
+      else if (command.type === "speed") { s.speed = command.value; setSpeed(command.value); }
+      else if (command.type === "next") { if (s.started) { s.skip = true; setSkipping(true); setRipples([]); } }
+      else if (command.type === "prev") { if (s.started) { s.back = true; setRipples([]); } }
+      else postRef.current("state");
+    };
+    window.addEventListener("message", onMessage);
+    postRef.current("ready");
+    return () => window.removeEventListener("message", onMessage);
+  }, [embed]);
+  useEffect(() => {
+    postRef.current("state");
+    if (done && step === "Demo complete") postRef.current("ended");
+  }, [started, paused, speed, step, done, progress.index, progress.total]);
+
+  useEffect(() => {
+    if (embed) return;
     document.body.classList.add("demo-on");
     return () => document.body.classList.remove("demo-on");
   }, []);
@@ -365,16 +439,18 @@ export function DemoDirector({ onMutual, onSeek, onExit }: { onMutual: () => voi
           <span key={p.id} className="demo-ripple absolute h-12 w-12 rounded-full border-2 border-[#FF2BD6]" style={{ left: p.x - 24, top: p.y - 24 }} />
         ))}
       </div>
+      {/* Embedded: a clear shield keeps stray clicks and swipes from knocking the walkthrough off script. */}
+      {embed && <div aria-hidden className="fixed inset-0 z-[290]" />}
       {/* Keyboard only: Space starts and pauses, left/right step, up/down or 1/2/3 set speed, Escape exits.
           On a touch screen with no keyboard, tapping this label starts and pauses. */}
-      <div
+      {!embed && <div
         role="status"
         aria-label="Demo status"
         onPointerUp={(e) => { if (e.pointerType === "touch") toggle(); }}
         className="fixed left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-[310] max-w-[calc(100vw-1.5rem)] -translate-x-1/2 whitespace-nowrap rounded-full border border-white/10 bg-black/80 px-4 py-2 font-mono text-[11px] text-foreground/80 shadow-lg backdrop-blur"
       >
         {status}
-      </div>
+      </div>}
     </>
   );
 }
