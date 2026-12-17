@@ -34,5 +34,5 @@
 - Keep the mobile welcome outside Shell and gate it on resolved session state; explicit auth-mode entry preserves desktop sign-in and skips the cover for signed-in students and guest journeys.
 - Energy pacing (Mirror/Counterweight) is a soft preference: `energy_bonus` adds `match_settings.energy_weight` x pacing fit only when both choices agree; cross-energy pairs stay eligible on chemistry so tight pilot pools never leave empty drops.
 - Presenter demo (triple-tap the wordmark period or `?autoplay=1`) drives real guest screens, guest mode only, so it writes no live data; delete with guest mode.
-- Demo step-back uses the root demo seek; keyboard-only (touch: tap the status label) so no controls cover the app.
-- Embed (`/?demo=1&embed=1`): same demo, bare shell, no session lookup; control only by `postMessage` validated in `src/loom/demo/embed.ts` (origin allowlist), so no second copy or account access.
+- Demo step-back uses the root demo seek; keyboard-only (touch: tap the status label), no on-screen controls.
+- Embed (`/?demo=1&embed=1`): same demo, bare shell, no session lookup; control only by `postMessage` validated in `src/loom/demo/embed.ts` (origin allowlist), so no copy or account access.
