@@ -6,7 +6,12 @@ import { DEMO_SPEEDS, type DemoSpeed } from "./script";
 export const EMBED_SOURCE = "loom-demo";
 
 /** Sites allowed to control the embedded demo. */
-export const EMBED_ALLOWED_ORIGINS: readonly string[] = ["https://hassanainali.com", "https://www.hassanainali.com"];
+export const EMBED_ALLOWED_ORIGINS: readonly string[] = [
+  "https://hassanainali.com",
+  "https://www.hassanainali.com",
+  "https://id-preview--bdb214c7-f57c-4ba3-ab93-5a6c543bedae.lovable.app",
+  "https://hassanain.lovable.app",
+];
 
 export type EmbedCommand =
   | { type: "play" | "pause" | "restart" | "next" | "prev" | "status" }
